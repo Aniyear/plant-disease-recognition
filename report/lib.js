@@ -63,6 +63,12 @@ function table(text, head, rows, widths, { right = [], size = 19 } = {}) {
     new D.Paragraph({ children: [new D.TextRun({ text: "", size: 2 })], spacing: { after: 120, line: 20, lineRule: "exact" } })];
 }
 
+// Code listing: one shaded paragraph per line, kept together.
+const code = (text) => text.split("\n").map((t, i, a) => new D.Paragraph({
+  keepNext: i < a.length - 1, keepLines: true, shading: { type: D.ShadingType.CLEAR, fill: "F3F6F4", color: "auto" },
+  spacing: { before: 0, after: i === a.length - 1 ? 160 : 0, line: 240 },
+  children: [new D.TextRun({ text: t || " ", font: "Consolas", size: 17 })] }));
+
 // Equations: E(...parts) with a number on the right.
 const r = (t) => new D.MathRun(t);
 const arr = (x) => (Array.isArray(x) ? x : [x]).map((y) => (typeof y === "string" ? r(y) : y));
@@ -111,4 +117,4 @@ async function save(name, footer, children) {
   console.log("written", name);
 }
 
-module.exports = { p, h1, h2, bullets, refs, figure, table, eq, M, titleBlock, save, read, summary };
+module.exports = { p, h1, h2, bullets, refs, figure, table, code, eq, M, titleBlock, save, read, summary };

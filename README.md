@@ -50,12 +50,18 @@ Downloaded data: PlantVillage 54,305 color / 54,306 segmented images in 38 class
 PlantDoc 2,336 train (28 classes) / 236 test (27 classes). 87 PlantDoc file names contain
 characters Windows forbids (e.g. `?`) and are renamed with `_` on export.
 
+## Data notebook
+
+`notebooks/data_preparation_and_eda.ipynb` (also as `.html`) shows the raw and processed data, the quality check,
+the split, the class distribution and the augmentation.
+
 ## Reproduce
 
 ```powershell
 python -m src.data.prepare        # splits, 224x224 cache, leaf masks
 python -m src.baselines           # HOG + colour, 8 border pixels
 python -m src.train --all         # 51 runs, about 5 hours on an RTX 3060 Laptop
+python -m src.data.quality        # quality check of the raw files, before/after figure
 python -m src.eda                 # dataset statistics
 python -m src.explain             # Grad-CAM
 python -m src.figures             # tables and figures from results/

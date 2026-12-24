@@ -1,9 +1,5 @@
 // Builds report/plant_disease_slides.pptx; every number comes from results/.
-//   PPTX_SKILL_SCRIPTS must point to the folder that holds apply_theme.js
-const path = require("path"), fs = require("fs");
-const pptxgen = require("pptxgenjs");
 const { read, summary } = require("./lib");
-const { applyTheme } = require(path.join(process.env.PPTX_SKILL_SCRIPTS, "apply_theme.js"));
 
 const S = summary(), a = read("results/analysis.json"), b = read("results/baselines.json");
 const cam = read("results/gradcam_focus.json"), e = read("results/eda.json");
@@ -13,50 +9,8 @@ const cmp = (x, y) => a.comparisons[`${x} -> ${y}`], n = (x) => x.toLocaleString
 const camMean = (r) => f1([0, 1, 2].reduce((s, i) => s + cam[`${r}_s${i}`].cam_inside_leaf, 0) / 3);
 const co = a.comparisons.coarse, X = a.extras, few = a.few_shot;
 
-const THEME = { name: "Leaf", headFontFace: "Calibri", bodyFontFace: "Calibri", colors: {
-  dk1: "1C2420", lt1: "FFFFFF", dk2: "0E6B45", lt2: "E7F1EB", accent1: "0E6B45", accent2: "DF6F1C", accent3: "5B7FD9",
-  accent4: "A3A9A5", accent5: "5C6661", accent6: "8FBFA6", hlink: "0E6B45", folHlink: "5C6661" } };
-const pres = new pptxgen();
-pres.layout = "LAYOUT_WIDE";
-pres.title = "Plant Disease Recognition from Leaf Images";
-pres.author = "Aniyar Baibossyn";
-pres.theme = { headFontFace: THEME.headFontFace, bodyFontFace: THEME.bodyFontFace };
-const C = pres.SchemeColor, GRID = THEME.colors.lt2;
-const L = 0.6, W = 12.13; // left margin and content width, inches
-
-const footer = [{ text: { text: "Plant Disease Recognition from Leaf Images", options: { x: L, y: 7.0, w: 8, h: 0.3, margin: 0, fontSize: 11, color: C.accent5, valign: "top" } } }];
-const number = { x: 12.23, y: 7.0, w: 0.5, h: 0.3, margin: 0, align: "right", valign: "top", fontSize: 11, color: C.accent5 };
-const ph = (name, type, x, y, w, h, o) => ({ placeholder: { options: { name, type, x, y, w, h, margin: 0, ...o }, text: "" } });
-const titlePh = ph("title", "title", L, 0.45, W, 0.8, { fontSize: 36, bold: true, color: C.text1, align: "left", valign: "middle" });
-pres.defineSlideMaster({ title: "Cover", background: { color: C.text2 }, objects: [
-  ph("title", "title", L, 1.7, 6.6, 2.4, { fontSize: 44, bold: true, color: C.background1, align: "left", valign: "bottom" }),
-  ph("body", "body", L, 4.35, 6.6, 1.5, { fontSize: 20, color: C.background2, align: "left", valign: "top" })] });
-pres.defineSlideMaster({ title: "Title only", background: { color: C.background1 }, objects: [...footer, titlePh], slideNumber: number });
-pres.defineSlideMaster({ title: "Chart and comment", background: { color: C.background1 }, objects: [...footer, titlePh,
-  ph("body", "body", 8.75, 1.6, 3.98, 5.0, { fontSize: 18, color: C.text1, align: "left", valign: "top" })], slideNumber: number });
-pres.defineSlideMaster({ title: "Closing", background: { color: C.text2 }, objects: [
-  ph("title", "title", L, 0.6, W, 0.9, { fontSize: 36, bold: true, color: C.background1, align: "left", valign: "middle" })] });
-
-let section = "";
-const sec = (t) => { section = t; pres.addSection({ title: t }); };
-const slide = (master, title, notes) => {
-  const s = pres.addSlide({ masterName: master, sectionTitle: section });
-  s.addText(title, { placeholder: "title" });
-  s.addNotes(notes);
-  return s;
-};
-const text = (s, t, x, y, w, h, o = {}) => s.addText(t, { isTextBox: true, x, y, w, h, margin: 0, fontSize: 18, color: C.text1, valign: "top", align: "left", ...o });
-const card = (s, x, y, w, h, name, color = C.background2) => s.addShape(pres.ShapeType.roundRect, { x, y, w, h, rectRadius: 0.08, fill: { color }, line: { color, width: 0 }, objectName: name });
-const img = (s, file, x, y, w, size, altText) => s.addImage({ path: path.join(__dirname, file), x, y, w, h: w * size[1] / size[0], altText });
-const paras = (items, gap = 12) => items.flatMap((t, i) => (Array.isArray(t) ? t : [t]).map((r, k, arr) => {
-  const run = typeof r === "string" ? { text: r, options: {} } : { text: r.b, options: { bold: true } };
-  if (k === 0) run.options.paraSpaceAfter = gap;
-  if (k === arr.length - 1 && i < items.length - 1) run.options.breakLine = true;
-  return run;
-}));
-const axis = () => ({ catAxisLabelFontFace: "+mn-lt", valAxisLabelFontFace: "+mn-lt", dataLabelFontFace: "+mn-lt", legendFontFace: "+mn-lt",
-  catAxisLabelFontSize: 14, valAxisLabelFontSize: 14, dataLabelFontSize: 14, legendFontSize: 14, catAxisLabelColor: C.text1, valAxisLabelColor: C.accent5,
-  dataLabelColor: C.text1, legendColor: C.text1, valGridLine: { color: GRID, size: 1 }, catGridLine: { style: "none" }, valAxisLineShow: false });
+const { pres, C, THEME, L, W, sec, slide, text, card, img, paras, axis, cell, hd, write } =
+  require("./deck")("Plant Disease Recognition from Leaf Images", "Plant Disease Recognition from Leaf Images");
 
 // ---------------------------------------------------------------- Introduction
 sec("Introduction");
@@ -103,8 +57,6 @@ sec("Data and method");
     "PlantVillage is the laboratory set: about 54 thousand images, 38 classes. PlantDoc is the field set: about 2,500 photos from the web, and it covers 27 of the same classes. PlantVillage has several photos of the same leaf. In a random split 97 percent of test images share a leaf group with training, so I split by leaf.");
   img(s, "../results/figures/lab_field_samples.png", L, 1.5, 7.6, [1380, 532], "Six leaf diseases in laboratory photos (top) and field photos (bottom)");
   text(s, "Same six classes: laboratory (top), field (bottom)", L, 4.5, 7.6, 0.3, { fontSize: 12, color: C.accent5 });
-  const cell = (t, o = {}) => ({ text: t, options: { fontSize: 16, color: C.text1, valign: "middle", border: [{ type: "none" }, { type: "none" }, { type: "solid", pt: 1, color: THEME.colors.lt2 }, { type: "none" }], ...o } });
-  const hd = (t, o) => cell(t, { bold: true, fill: { color: C.background2 }, ...o });
   s.addTable([[hd(""), hd("PlantVillage", { align: "right" }), hd("PlantDoc", { align: "right" })],
     ...[["Images", n(e.plantvillage.images), n(e.plantdoc.images)], ["Classes", "38", "27"], ["Train", n(e.plantvillage.split.train), n(e.plantdoc.split.train)], ["Validation", n(e.plantvillage.split.val), "–"], ["Test", n(e.plantvillage.split.test), n(e.plantdoc.split.test)]]
       .map((r) => r.map((t, i) => cell(t, { align: i ? "right" : "left" })))], { x: 8.6, y: 1.5, w: 4.13, colW: [1.33, 1.5, 1.3], rowH: 0.5, objectName: "Dataset table" });
@@ -222,7 +174,6 @@ sec("Conclusion");
   const rows = [["H1", "Pretrained > scratch > linear in the laboratory", "Mostly", `${v(base, LAB)} > ${v("scratch_d4", LAB)} > ${f1(b.logreg.pv_test.acc)}%, but a 5-block CNN matches ResNet-50`],
     ["H2", "Large loss in the field", "Yes", "74 to 91 points for all networks, basic augmentation"], ["H3", "Accuracy partly from the background", "Yes", `8 pixels give ${f1(b.eight_pixels.pv_test.acc)}%; leaf only costs ${(100 * (S[base][LAB] - S[base][LEAF])).toFixed(0)} points`],
     ["H4", "Three remedies reduce the gap", "Yes", `+${cmp(base, "ft_effb0_strong").diff.toFixed(1)} augmentation, +${cmp("ft_effb0_strong_zoom", bg).diff.toFixed(1)} backgrounds, +${cmp(bg, "few_from_pv_f10").diff.toFixed(1)} with ${few.pv.n[1]} photos (official test)`]];
-  const cell = (t, o = {}) => ({ text: t, options: { fontSize: 16, color: C.text1, valign: "middle", border: [{ type: "none" }, { type: "none" }, { type: "solid", pt: 1, color: THEME.colors.lt2 }, { type: "none" }], ...o } });
   s.addTable([["", "Hypothesis", "Holds?", "Evidence"].map((t) => cell(t, { bold: true, fill: { color: C.background2 } })),
     ...rows.map((r) => r.map((t, i) => cell(t, i === 0 || i === 2 ? { bold: true, color: C.text2 } : {})))], { x: L, y: 1.5, w: W, colW: [0.8, 4.6, 1.2, 5.53], rowH: 0.58, objectName: "Hypotheses" });
   text(s, "Limits", L, 4.85, 3, 0.4, { fontSize: 20, bold: true });
@@ -241,9 +192,4 @@ sec("Conclusion");
   text(s, [{ text: "Next step: ", options: { bold: true } }, { text: "train on laboratory and field photos together, so the model does not forget the laboratory classes." }], L, 5.95, W, 0.7, { fontSize: 18, color: C.background2 });
 }
 
-(async () => {
-  const out = path.join(__dirname, "plant_disease_slides.pptx");
-  await pres.writeFile({ fileName: out });
-  await applyTheme(out, THEME);
-  console.log("written", path.basename(out), fs.statSync(out).size);
-})();
+write("plant_disease_slides.pptx");

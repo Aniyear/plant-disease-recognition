@@ -1,6 +1,7 @@
 const { p, h1, h2, bullets, refs, figure, table, eq, M, titleBlock, save, read, summary } = require("./lib");
 const { sub, sup, frac, sum, sqrt, subsup } = M;
 const e = read("results/eda.json"), b = read("results/baselines.json"), a = read("results/analysis.json");
+const dq = read("results/data_quality.json");
 const cam = read("results/gradcam_focus.json"), lat = read("results/latency.json");
 
 const S = summary();
@@ -197,7 +198,8 @@ save("03_final_report.docx", "Plant Disease Recognition from Leaf Images: Final 
     "Few-shot results rest on 236 test images with 4 to 12 images per class, so results per class are not reported for them.",
     "ResNet-50, DeiT-S, the linear probes, the scratch CNNs and the ablation have one seed.",
     "Hyper-parameters were set once and not tuned per model. The comparison is between reasonable settings, not the best possible ones.",
-    "For some PlantVillage images the leaf is unknown and was grouped by camera number, so a small leak may remain. Near-duplicates inside PlantDoc were not searched for.",
+    "For some PlantVillage images the leaf is unknown and was grouped by camera number, so a small leak may remain.",
+    `PlantDoc contains ${dq.plantdoc.near_duplicates.pairs} pairs of near-identical photos, and ${dq.plantdoc.near_duplicates.pairs_with_different_labels} of these pairs carry two different labels, so part of the measured error is label noise. ${dq.plantdoc.near_duplicates.test_images_with_a_train_twin} test images have a near copy in the training part. Without them the accuracy of the three fine-tuned settings that were checked changes by less than half a point.`,
     "Field accuracy is unknown for the 11 classes that PlantDoc does not contain."]),
 
   h1("8. Conclusion"),
