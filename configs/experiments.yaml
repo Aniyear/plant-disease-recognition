@@ -9,6 +9,7 @@ defaults:
   random_split: false     # true = naive per-image split (leaks leaves), for comparison only
   aug: basic              # none | basic | strong
   bg_prob: 0.0            # probability of replacing the background behind the leaf
+  zoom_out: 1.1           # largest shrink factor of strong augmentation (1.6 whenever bg_prob > 0)
   optimizer: adamw
   lr: 5.0e-4
   weight_decay: 0.05
@@ -23,6 +24,8 @@ runs:
   ft_effb0:            {seeds: [0, 1, 2], save: true}
   ft_effb0_strong:     {aug: strong, seeds: [0, 1, 2]}
   ft_effb0_strong_bg:  {aug: strong, bg_prob: 0.7, seeds: [0, 1, 2], save: true}
+  # Control added after the first series: same zoom range as strong_bg, original backgrounds
+  ft_effb0_strong_zoom: {aug: strong, zoom_out: 1.6, seeds: [0, 1, 2]}
 
   # E2: CNN from scratch, effect of depth
   scratch_d3:          {model: scratch, init: random, depth: 3, lr: 2.0e-3, epochs: 8}
@@ -50,5 +53,5 @@ runs:
   ft_deit_s_strong_bg: {model: deit_small_patch16_224, lr: 1.0e-4, aug: strong, bg_prob: 0.7}
 
   # E6c: few field images; PlantVillage-pretrained start vs plain ImageNet start
-  few_from_pv:         {init: ft_effb0_strong_bg, train_on: plantdoc, aug: strong, lr: 3.0e-4, epochs: 20, batch_size: 32, fractions: [0.1, 0.25, 0.5, 1.0], seeds: [0, 1, 2]}
+  few_from_pv:         {save: true, init: ft_effb0_strong_bg, train_on: plantdoc, aug: strong, lr: 3.0e-4, epochs: 20, batch_size: 32, fractions: [0.1, 0.25, 0.5, 1.0], seeds: [0, 1, 2]}
   few_from_imagenet:   {train_on: plantdoc, aug: strong, lr: 3.0e-4, epochs: 20, batch_size: 32, fractions: [0.1, 0.25, 0.5, 1.0], seeds: [0, 1, 2]}

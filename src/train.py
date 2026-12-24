@@ -111,7 +111,7 @@ def run_one(name: str, cfg: dict, data: dict, smoke: bool = False) -> None:
         model.train(not cfg["probe"])  # a linear probe keeps BatchNorm statistics frozen
         tot = torch.zeros(3, device="cuda")
         for step, (x, m, y) in enumerate(train_src.batches(idx, bs, True, rng, True, use_mask)):
-            x = augment(x, m, cfg["aug"], cfg["bg_prob"])
+            x = augment(x, m, cfg["aug"], cfg["bg_prob"], cfg["zoom_out"])
             with torch.autocast("cuda"):
                 out = model(x)
                 loss = F.cross_entropy(out, y, label_smoothing=cfg["label_smoothing"])

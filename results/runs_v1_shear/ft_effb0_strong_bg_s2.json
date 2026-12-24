@@ -1,0 +1,88 @@
+{
+ "name": "ft_effb0_strong_bg_s2",
+ "config": {
+  "model": "efficientnet_b0",
+  "init": "imagenet",
+  "depth": 4,
+  "probe": false,
+  "train_on": "plantvillage",
+  "random_split": false,
+  "aug": "strong",
+  "bg_prob": 0.7,
+  "optimizer": "adamw",
+  "lr": 0.0005,
+  "weight_decay": 0.05,
+  "label_smoothing": 0.1,
+  "epochs": 4,
+  "batch_size": 64,
+  "save": true,
+  "seed": 2,
+  "fraction": null
+ },
+ "n_train": 38191,
+ "params": 4056226,
+ "train_seconds": 407,
+ "curves": [
+  {
+   "epoch": 1,
+   "train_loss": 1.4131094217300415,
+   "train_acc": 0.7773962020874023,
+   "val_acc": 0.9677458915869512
+  },
+  {
+   "epoch": 2,
+   "train_loss": 0.8823674321174622,
+   "train_acc": 0.9398070573806763,
+   "val_acc": 0.9775570272259014
+  },
+  {
+   "epoch": 3,
+   "train_loss": 0.812133252620697,
+   "train_acc": 0.9613045454025269,
+   "val_acc": 0.9854059357370616
+  },
+  {
+   "epoch": 4,
+   "train_loss": 0.7799595594406128,
+   "train_acc": 0.9714502692222595,
+   "val_acc": 0.9874908020603385
+  }
+ ],
+ "metrics": {
+  "pv_test": {
+   "acc": 0.9884422110552764,
+   "top3": 0.9996231155778894,
+   "macro_f1": 0.9850993071773239
+  },
+  "pd_test": {
+   "acc": 0.3474576271186441,
+   "top3": 0.5550847457627118,
+   "macro_f1": 0.33618956277815887
+  },
+  "pd_test_27way": {
+   "acc": 0.3813559322033898,
+   "top3": 0.6228813559322034,
+   "macro_f1": 0.34286850111774597
+  },
+  "pd_all": {
+   "acc": 0.2560594214229867,
+   "top3": 0.4612978889757623,
+   "macro_f1": 0.24915830064641956
+  },
+  "pd_all_27way": {
+   "acc": 0.28498827208756844,
+   "top3": 0.5183737294761532,
+   "macro_f1": 0.2517112421919538
+  },
+  "pv_test_leaf": {
+   "acc": 0.942713567839196,
+   "top3": 0.9938442211055276,
+   "macro_f1": 0.9271173175793157
+  },
+  "pv_test_background": {
+   "acc": 0.1850502512562814,
+   "top3": 0.46469849246231154,
+   "macro_f1": 0.09496950438565481
+  }
+ }
+}

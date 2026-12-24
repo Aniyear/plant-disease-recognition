@@ -66,7 +66,7 @@ def main() -> None:
     X, Xd = np.clip(sc.transform(X), -8, 8), np.clip(sc.transform(Xd), -8, 8)
     y, dt = pv.labels, pdoc.index("test")
     grid = {"logreg": [(c, LogisticRegression(C=c, max_iter=150)) for c in (0.001, 0.01, 0.1)],
-            "linsvm": [(c, LinearSVC(C=c, max_iter=300, tol=1e-2)) for c in (0.0001, 0.001)]}
+            "linsvm": [(c, LinearSVC(C=c, max_iter=300, tol=1e-2)) for c in (0.001, 0.01, 0.1)]}
     for name, options in grid.items():
         best = None
         for c, clf in options:

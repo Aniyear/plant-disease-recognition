@@ -1,0 +1,122 @@
+const { p, h1, h2, bullets, refs, figure, table, eq, M, titleBlock, save, read } = require("./lib");
+const e = read("results/eda.json");
+const n = (x) => x.toLocaleString("en-US");
+const { sub, sup, frac, sum, sqrt, subsup } = M;
+
+save("01_problem_and_methodology.docx", "Plant Disease Recognition: Problem Statement and Methodology", [
+  titleBlock("CV 4. Computer Vision and Image Recognition · Final project, report 1",
+    "Plant Disease Recognition from Leaf Images: Problem Statement and Methodology",
+    ["**Author:** Aniyar Baibossyn", "**Instructor:** Mansiya Kantureyeva", "Astana IT University, 25 December 2026"]),
+
+  h1("1. Problem and motivation"),
+  p("Pathogens and pests reduce the global yield of the five major food crops by an estimated 17% (potato) to 30% (rice) [1]. Many diseases show first on the leaves, so a phone photo of a leaf is a cheap signal for early diagnosis when an agronomist is not available."),
+  p("On the standard benchmark, PlantVillage [2], the task looks solved: Mohanty et al. reported 99.35% accuracy on held-out images already in 2016 [3]. The same paper reports only 31.4% on images collected from online sources. PlantVillage shows single detached leaves on a plain background, and Noyan et al. [4] showed that a classifier that sees only 8 background pixels reaches 49.0% on it, against 2.6% for random guessing. A high benchmark score therefore does not prove that a model recognises disease."),
+  p("**The problem addressed here** is not to add one more 99% result, but to measure how much of that accuracy survives on photos taken outside the laboratory, to explain the loss, and to test ways to reduce it."),
+
+  h1("2. Task definition"),
+  p("**Input:** one RGB leaf photo, resized to 224×224. **Output:** one of K = 38 crop and condition classes, for example “Tomato: late blight” or “Apple: healthy”."),
+  p("There are two domains with the same label meaning but different image statistics. The source domain S is PlantVillage (laboratory photos). The target domain T is PlantDoc [5] (photos collected from the web, mostly taken in the field), which covers 27 of the 38 classes. A model f is trained on S and evaluated on both. The quantity of interest is the generalisation gap:"),
+  eq("Δ(f) = ", sub("Acc", "S"), "(f) − ", sub("Acc", "T"), "(f)"),
+  p("**Research question.** How well do models trained on laboratory leaf images generalise to field photos, and which techniques reduce the gap?"),
+  p("**Hypotheses**"),
+  bullets([
+    "**H1.** On laboratory images, fine-tuned pretrained networks outperform a CNN trained from scratch, which outperforms linear models on hand-crafted features.",
+    "**H2.** Every model trained only on laboratory images loses a large part of its accuracy on field photos.",
+    "**H3.** Part of the laboratory accuracy comes from the background rather than from the leaf.",
+    "**H4.** Strong augmentation, random background replacement and fine-tuning on a small number of field photos each reduce the gap."]),
+  p("**Scope.** The project covers classification of a single photo. Detecting several leaves, estimating severity and giving treatment advice are outside the scope."),
+
+  h1("3. Related work"),
+  p("**PlantVillage classifiers.** After Mohanty et al. [3], Ferentinos [6] and many others reported near-perfect accuracy with CNNs. Barbedo [7] analysed what limits such systems in practice and names image background and capture conditions among the main factors."),
+  p("**Field data.** Singh et al. [5] published PlantDoc to make evaluation in realistic conditions possible and reported that training on it improves accuracy by up to 31%."),
+  p("**Shortcut learning.** Geirhos et al. [8] describe how networks use any cue that separates the training classes, including one unrelated to the task. The 8-pixel experiment [4] shows that PlantVillage contains such a cue."),
+  p("This project combines the three lines: it uses a split without leaf leakage, measures the lab-to-field gap for several model families under one protocol, and compares remedies with and without field labels."),
+
+  h1("4. Methodology"),
+  h2("4.1 Data protocol"),
+  p(`PlantVillage has ${n(e.plantvillage.images)} colour images. It contains several photos of the same leaf, so a random split puts near-copies into both train and test. The split used here is made **by leaf**: all photos of one leaf stay in one part. The result is ${n(e.plantvillage.split.train)} training, ${n(e.plantvillage.split.val)} validation and ${n(e.plantvillage.split.test)} test images (about 70/15/15). PlantDoc keeps its official split, ${n(e.plantdoc.split.train)} training and ${e.plantdoc.split.test} test images after duplicate removal. Details are in report 2, Data and EDA.`),
+  p(`Models that never see PlantDoc during training are evaluated on all ${n(e.plantdoc.images)} PlantDoc images, which gives a narrower confidence interval, and also on the ${e.plantdoc.split.test} official test images. Models fine-tuned on PlantDoc are evaluated on the official test images only.`),
+  h2("4.2 Models"),
+  table("Compared models and the reason for including each", ["Model", "Parameters", "Why it is included"], [
+    ["HOG [9] + HSV histogram (996 features), logistic regression or linear SVM", "38 × 997", "Lower bound: what hand-crafted shape and colour features can do"],
+    ["Random forest on 8 border pixels", "–", "Bias probe: any accuracy above chance cannot come from the disease"],
+    ["CNN from scratch, 3 / 4 / 5 blocks", "0.29 / 1.18 / 4.73 M", "Learned features without pretraining; effect of depth"],
+    ["EfficientNet-B0 [10]", "4.06 M", "Main model: small enough for repeated runs on a 6 GB GPU"],
+    ["ResNet-50 [11]", "23.59 M", "Checks that conclusions do not depend on one CNN architecture"],
+    ["DeiT-S [12]", "21.68 M", "Vision transformer with a parameter count close to ResNet-50"]], [42, 26, 48]),
+  p("Each block of the scratch CNN has two 3×3 convolutions with batch normalisation and ReLU, followed by max pooling; the width doubles from 32 channels per block. Global average pooling, dropout (0.3) and a linear layer follow. The other networks start from ImageNet weights. For EfficientNet-B0 and ResNet-50 two modes are compared: a **linear probe** (only the last layer is trained) and **full fine-tuning**."),
+  h2("4.3 Training objective"),
+  p("The network outputs logits z, and the softmax turns them into class probabilities:"),
+  eq(sub("p", "c"), " = ", frac(["exp(", sub("z", "c"), ")"], [sum(["exp(", sub("z", "k"), ")"], "k=1", "K")])),
+  p("The loss is cross-entropy with label smoothing ε = 0.1, which discourages over-confident predictions:"),
+  eq("L = − ", sum([sub("q", "c"), " log ", sub("p", "c")], "c=1", "K"), " ,   ", sub("q", "c"), " = (1 − ε)·1[c = y] + ", frac("ε", "K")),
+  p("The gradient of this loss with respect to a logit is the difference between the predicted and the target probability, so confident correct predictions contribute little and errors dominate the update. Weights are updated with AdamW [13], which applies weight decay λ separately from the adaptive step:"),
+  eq(sub("θ", "t+1"), " = ", sub("θ", "t"), " − ", sub("η", "t"), " ( ", frac(sub("m̂", "t"), [sqrt(sub("v̂", "t")), " + δ"]), " + λ", sub("θ", "t"), " )"),
+  p("where m̂ and v̂ are bias-corrected running averages of the gradient and of its square, and δ is a small constant. The learning rate η rises linearly during the first 5% of the steps and then follows a cosine curve to almost zero."),
+  table("Training settings", ["Setting", "Value"], [
+    ["Learning rate", "Fine-tuning: 5·10⁻⁴ (EfficientNet-B0), 2·10⁻⁴ (ResNet-50), 1·10⁻⁴ (DeiT-S). Linear probe: 3·10⁻³. Scratch CNN: 2·10⁻³. Fine-tuning on PlantDoc: 3·10⁻⁴"],
+    ["Epochs", "4 with ImageNet weights, 8 from scratch, 20 on PlantDoc"],
+    ["Batch size", "64 (32 on PlantDoc)"],
+    ["Weight decay", "0.05; none for the linear probes"],
+    ["Other", "Mixed precision (fp16), gradient norm clipped at 5, model of the last epoch"]], [22, 90]),
+  h2("4.4 Closing the gap"),
+  p("**Basic augmentation** is the reference setting: flips, rotation up to 10° and random crops. **Strong augmentation** widens the geometric range (rotation up to 35°, closer crops) and adds changes of brightness, contrast, saturation and colour tint, blur and random erasing."),
+  p("**Background replacement** uses the leaf masks supplied with PlantVillage. With probability 0.7 the background is replaced by synthetic colour noise b:"),
+  eq("x′ = m ⊙ T(x) + (1 − m) ⊙ b"),
+  p("where T is the geometric transform and m is the transformed leaf mask with a softened edge. The background then carries no information about the class, so the network can no longer lower the loss by using it. No external images are needed. This setting also shrinks the leaf more (up to 1.6 times instead of 1.1), so a control run uses the same zoom range with the original backgrounds. The control separates the effect of the background from the effect of scale."),
+  figure("augmentation.png", "Two PlantVillage training leaves (rows) under the three augmentation levels. The last level is drawn here with background replacement always on.", 600,
+    "Original leaf photos and examples of basic, strong, and strong plus background augmentation"),
+  p("**Few-shot fine-tuning.** The model is trained further on 10, 25, 50 and 100% of the PlantDoc training images. The same schedule is run from plain ImageNet weights. The difference shows whether laboratory data still helps once field labels are available."),
+  h2("4.5 Evaluation"),
+  bullets([
+    "**Accuracy** and **top-3 accuracy**, the latter because an application can show several candidates.",
+    "**Macro-F1**, the unweighted mean of per-class F1. It is needed because the largest PlantVillage class is 36 times larger than the smallest one."]),
+  eq(subsup("F", "1", "macro"), " = ", frac("1", "K"), sum([frac(["2 ", sub("P", "c"), sub("R", "c")], [sub("P", "c"), " + ", sub("R", "c")])], "c=1", "K")),
+  p("P and R are the precision and recall of a class; the mean is taken over the classes present in the evaluated set."),
+  bullets([
+    "**Uncertainty.** The main configurations and all few-shot runs use 3 random seeds and are reported as mean ± standard deviation. The other configurations use one seed. 95% confidence intervals on field images come from a bootstrap over images (2,000 resamples).",
+    "**Background test for H3.** Each PlantVillage test image is also classified with the background blacked out, and with the leaf blacked out.",
+    "**Grad-CAM [14].** For class c, the feature maps A of the last convolutional layer are weighted by their averaged gradients. The share of the map that falls inside the leaf mask measures where the network looks:"]),
+  eq(subsup("α", "k", "c"), " = ", frac("1", "Z"), sum([sum([frac(["∂", sup("y", "c")], ["∂", subsup("A", "ij", "k")])], "j")], "i"), " ,   ", sup("L", "c"), " = ReLU( ", sum([subsup("α", "k", "c"), sup("A", "k")], "k"), " )"),
+
+  h1("5. Experiments"),
+  table("Experiment plan: 51 neural network runs plus the classical baselines", ["ID", "Question", "Runs", "Tests"], [
+    ["E1", "What do hand-crafted features and 8 border pixels achieve?", "Classical", "H1, H3"],
+    ["E2", "How does depth affect a CNN trained from scratch?", "3", "H1"],
+    ["E3", "Linear probe or full fine-tuning, EfficientNet-B0 or ResNet-50?", "6", "H1, H2"],
+    ["E4", "What do augmentation, label smoothing, weight decay and AdamW contribute? One change at a time.", "4", "–"],
+    ["E5", "How much does a random split inflate the result compared with a leaf-grouped one?", "2", "–"],
+    ["E6", "Do strong augmentation and background replacement reduce the gap? Includes the zoom control.", "10", "H3, H4"],
+    ["E7", "Does a vision transformer generalise better than CNNs?", "2", "H1, H2"],
+    ["E8", "How many labelled field photos are needed, and from which starting weights?", "24", "H4"]], [7, 72, 14, 14]),
+  p("**Rules that keep the comparison fair.** All models use the same split files. Hyper-parameters of the networks were fixed in one configuration file before any test score was seen, except for the zoom control, which was added after the first training series; the regularisation constant C of the linear models was chosen on the validation set. Test images are used only once per run, after training."),
+  p("**Implementation.** Python 3.11, PyTorch, timm and scikit-learn on one RTX 3060 Laptop GPU (6 GB). Every run writes its configuration, learning curves, metrics and predictions to a file, so each number in the final report can be traced to a run."),
+
+  h1("6. Limitations known in advance"),
+  bullets([
+    "PlantDoc was collected from the web and is not a controlled field survey. It has label noise, and some images are stock photos.",
+    `The official PlantDoc test set has only ${e.plantdoc.split.test} images. At 30% accuracy the 95% interval is about ±6 percentage points, so small differences are not interpreted.`,
+    "Hyper-parameters were set once and not tuned per model, so results compare reasonable default settings and not the best possible ones.",
+    "Configurations with one seed give no estimate of run-to-run variation."]),
+
+  h1("7. Status and next steps"),
+  p("The data pipeline, the split files and the baselines are complete, and a first full series of training runs has been carried out. A visual check of augmented images then revealed an error: when a rotation was combined with a single flip, the leaf was also sheared. The transform has been corrected and verified, and the whole series is being repeated with unchanged hyper-parameters. Only results of the corrected series will be used for conclusions."),
+  p("The final report will present these results, the Grad-CAM and error analysis, and the answer to each hypothesis."),
+
+  h1("References"),
+  refs([
+    "Savary S. et al. The global burden of pathogens and pests on major food crops. Nature Ecology & Evolution, 3, 430–439, 2019.",
+    "Hughes D. P., Salathé M. An open access repository of images on plant health to enable the development of mobile disease diagnostics. arXiv:1511.08060, 2015.",
+    "Mohanty S. P., Hughes D. P., Salathé M. Using deep learning for image-based plant disease detection. Frontiers in Plant Science, 7:1419, 2016.",
+    "Noyan M. A. et al. Uncovering bias in the PlantVillage dataset. arXiv:2206.04374, 2022.",
+    "Singh D. et al. PlantDoc: a dataset for visual plant disease detection. CoDS-COMAD 2020, 249–253. doi:10.1145/3371158.3371196.",
+    "Ferentinos K. P. Deep learning models for plant disease detection and diagnosis. Computers and Electronics in Agriculture, 145, 311–318, 2018.",
+    "Barbedo J. G. A. Factors influencing the use of deep learning for plant disease recognition. Biosystems Engineering, 172, 84–91, 2018.",
+    "Geirhos R. et al. Shortcut learning in deep neural networks. Nature Machine Intelligence, 2, 665–673, 2020.",
+    "Dalal N., Triggs B. Histograms of oriented gradients for human detection. CVPR 2005, vol. 1, 886–893.",
+    "Tan M., Le Q. V. EfficientNet: rethinking model scaling for convolutional neural networks. arXiv:1905.11946, 2019.",
+    "He K., Zhang X., Ren S., Sun J. Deep residual learning for image recognition. CVPR 2016, 770–778.",
+    "Touvron H. et al. Training data-efficient image transformers & distillation through attention. arXiv:2012.12877, 2020.",
+    "Loshchilov I., Hutter F. Decoupled weight decay regularization. arXiv:1711.05101, 2017.",
+    "Selvaraju R. R. et al. Grad-CAM: visual explanations from deep networks via gradient-based localization. ICCV 2017, 618–626."]),
+]);

@@ -8,7 +8,7 @@ __pycache__/
 data/raw/
 data/processed/
 checkpoints/
-runs/
+/runs/
 wandb/
 *.pt
 *.pth
@@ -25,3 +25,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Raw logits (large, reproducible)
+results/preds*/

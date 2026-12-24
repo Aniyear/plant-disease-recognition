@@ -74,8 +74,8 @@ def random_affine(x, zoom, max_rot):
     fx, fy = (torch.randint(0, 2, (n,), device=dev) * 2 - 1 for _ in range(2))
     shift = (torch.rand(n, 2, device=dev) * 2 - 1) * (1 - s).abs()[:, None]
     theta = torch.stack([
-        torch.stack([s * a.cos() * fx, -s * a.sin(), shift[:, 0]], 1),
-        torch.stack([s * a.sin(), s * a.cos() * fy, shift[:, 1]], 1)], 1)
+        torch.stack([s * a.cos() * fx, -s * a.sin() * fy, shift[:, 0]], 1),
+        torch.stack([s * a.sin() * fx, s * a.cos() * fy, shift[:, 1]], 1)], 1)
     grid = F.affine_grid(theta, x.shape, align_corners=False)
     return grid
 
@@ -124,13 +124,14 @@ def procedural_background(n, size, dev):
     return bg.clamp(0, 1)
 
 
-def augment(x, mask, level: str, bg_prob: float = 0.0):
-    """level: none | basic | strong.  bg_prob: chance to paste the leaf on a random background."""
+def augment(x, mask, level: str, bg_prob: float = 0.0, zoom_out: float = 1.1):
+    """level: none | basic | strong.  bg_prob: chance to paste the leaf on a random background.
+    zoom_out: how far strong augmentation may shrink the image (always 1.6 with backgrounds)."""
     if level == "none":
         return normalize(x)
     strong = level == "strong"
     use_bg = bg_prob > 0 and mask is not None
-    grid = random_affine(x, (0.45, 1.6 if use_bg else 1.1) if strong else (0.75, 1.0),
+    grid = random_affine(x, (0.45, 1.6 if use_bg else zoom_out) if strong else (0.75, 1.0),
                          35 if strong else 10)
     out = F.grid_sample(x, grid, padding_mode="reflection", align_corners=False)
     if use_bg:
