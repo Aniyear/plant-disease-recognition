@@ -7,6 +7,12 @@ const ROOT = path.join(__dirname, "..");
 const FONT = "Calibri", GREEN = "0E6B45", MUTED = "5C6661", WIDTH = 9356; // text width, DXA
 const read = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
 
+// results/summary.csv -> summary().run["metric"]
+function summary() {
+  const [head, ...rows] = fs.readFileSync(path.join(ROOT, "results/summary.csv"), "utf8").trim().split(/\r?\n/).map((l) => l.split(","));
+  return Object.fromEntries(rows.map((r) => [r[0], Object.fromEntries(r.slice(1).map((v, i) => [head[i + 1], v === "" ? null : +v]))]));
+}
+
 // "**bold**" and "_italic_" inside a string become runs.
 function runs(text, base = {}) {
   return text.split(/(\*\*[^*]+\*\*|__[^_]+__)/).filter(Boolean).map((t) =>
@@ -43,17 +49,18 @@ function table(text, head, rows, widths, { right = [], size = 19 } = {}) {
   w[w.length - 1] += WIDTH - w.reduce((a, b) => a + b, 0);
   const line = { style: D.BorderStyle.SINGLE, size: 4, color: "D5DAD7" };
   const none = { style: D.BorderStyle.NONE, size: 0, color: "FFFFFF" };
-  const cell = (t, i, isHead) => new D.TableCell({
+  const keep = rows.length < 14; // short tables stay on one page
+  const cell = (t, i, isHead, last) => new D.TableCell({
     width: { size: w[i], type: D.WidthType.DXA }, margins: { top: 50, bottom: 50, left: 90, right: 90 },
     verticalAlign: D.VerticalAlign.CENTER, borders: { top: line, bottom: line, left: none, right: none },
     shading: isHead ? { type: D.ShadingType.CLEAR, fill: "E7F1EB", color: "auto" } : undefined,
-    children: [new D.Paragraph({ alignment: right.includes(i) ? D.AlignmentType.RIGHT : D.AlignmentType.LEFT,
+    children: [new D.Paragraph({ keepNext: keep && !last, alignment: right.includes(i) ? D.AlignmentType.RIGHT : D.AlignmentType.LEFT,
       children: runs(String(t), { size, bold: isHead || undefined }) })] });
   return [caption(`**Table ${++nTab}.** ${text}`, true),
     new D.Table({ width: { size: WIDTH, type: D.WidthType.DXA }, columnWidths: w,
       rows: [new D.TableRow({ tableHeader: true, cantSplit: true, children: head.map((t, i) => cell(t, i, true)) }),
-        ...rows.map((r) => new D.TableRow({ cantSplit: true, children: r.map((t, i) => cell(t, i, false)) }))] }),
-    new D.Paragraph({ children: [], spacing: { after: 120 } })];
+        ...rows.map((r, k) => new D.TableRow({ cantSplit: true, children: r.map((t, i) => cell(t, i, false, k === rows.length - 1)) }))] }),
+    new D.Paragraph({ children: [new D.TextRun({ text: "", size: 2 })], spacing: { after: 120, line: 20, lineRule: "exact" } })];
 }
 
 // Equations: E(...parts) with a number on the right.
@@ -104,4 +111,4 @@ async function save(name, footer, children) {
   console.log("written", name);
 }
 
-module.exports = { p, h1, h2, bullets, refs, figure, table, eq, M, titleBlock, save, read };
+module.exports = { p, h1, h2, bullets, refs, figure, table, eq, M, titleBlock, save, read, summary };

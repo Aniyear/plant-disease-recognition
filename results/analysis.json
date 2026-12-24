@@ -1,0 +1,839 @@
+{
+ "few_shot": {
+  "pv": {
+   "n": [
+    0,
+    232,
+    580,
+    1160,
+    2322
+   ],
+   "acc": [
+    37.429378531073446,
+    53.672316384180796,
+    61.016949152542374,
+    65.53672316384181,
+    70.90395480225989
+   ],
+   "std": [
+    2.0024642484121213,
+    1.3620975651119973,
+    1.1210810640104245,
+    1.3620975651120029,
+    1.957119556575007
+   ],
+   "pv_after": [
+    85.03768844221106,
+    79.35929648241206,
+    69.54355108877722,
+    61.130653266331656
+   ],
+   "f1": [
+    52.07536759142993,
+    59.221197210761964,
+    64.19529442600191,
+    69.97614252747539
+   ]
+  },
+  "imagenet": {
+   "n": [
+    232,
+    580,
+    1160,
+    2322
+   ],
+   "acc": [
+    37.14689265536723,
+    48.728813559322035,
+    59.7457627118644,
+    66.52542372881355
+   ],
+   "std": [
+    2.4828242699501337,
+    2.5423728813559325,
+    2.64618559254169,
+    2.242162128020841
+   ],
+   "pv_after": [
+    12.721943048576215,
+    17.646566164154105,
+    21.390284757118927,
+    25.159128978224455
+   ],
+   "f1": [
+    35.04286418820999,
+    46.51826453877475,
+    58.01766560473015,
+    64.98530790524877
+   ]
+  }
+ },
+ "ci": {
+  "abl_noaug_s0": [
+   0.13564308053166535,
+   0.16301798279906177
+  ],
+  "abl_nosmooth_s0": [
+   0.15285379202501956,
+   0.18100078186082877
+  ],
+  "abl_nowd_s0": [
+   0.15831704456606724,
+   0.1872556684910086
+  ],
+  "abl_sgd_s0": [
+   0.16223612197028928,
+   0.19077404222048475
+  ],
+  "few_from_imagenet_f100_s0": [
+   0.614406779661017,
+   0.7330508474576272
+  ],
+  "few_from_imagenet_f10_s0": [
+   0.2838983050847458,
+   0.4025423728813559
+  ],
+  "few_from_imagenet_f25_s0": [
+   0.4491525423728814,
+   0.576271186440678
+  ],
+  "few_from_imagenet_f50_s0": [
+   0.5677966101694916,
+   0.690677966101695
+  ],
+  "few_from_pv_f100_s0": [
+   0.6271186440677966,
+   0.75
+  ],
+  "few_from_pv_f10_s0": [
+   0.4788135593220339,
+   0.6059322033898306
+  ],
+  "few_from_pv_f25_s0": [
+   0.5592161016949152,
+   0.6822033898305084
+  ],
+  "few_from_pv_f50_s0": [
+   0.6059322033898306,
+   0.7288135593220338
+  ],
+  "ft_deit_s_s0": [
+   0.17160867865519935,
+   0.2021110242376857
+  ],
+  "ft_deit_s_strong_bg_s0": [
+   0.26935105551211885,
+   0.30531665363565286
+  ],
+  "ft_effb0_randsplit_s0": [
+   0.1594996090695856,
+   0.1892103205629398
+  ],
+  "ft_effb0_s0": [
+   0.15871774824081314,
+   0.18764659890539484
+  ],
+  "ft_effb0_strong_bg_s0": [
+   0.2505766223612197,
+   0.2845973416731822
+  ],
+  "ft_effb0_strong_s0": [
+   0.18060985144644254,
+   0.21032056293979673
+  ],
+  "ft_effb0_strong_zoom_s0": [
+   0.2040656763096169,
+   0.2361219702892885
+  ],
+  "ft_r50_s0": [
+   0.19390148553557468,
+   0.227130570758405
+  ],
+  "ft_r50_strong_bg_s0": [
+   0.25645035183737297,
+   0.29124315871774825
+  ],
+  "probe_effb0_s0": [
+   0.17160867865519935,
+   0.20172009382329945
+  ],
+  "probe_r50_s0": [
+   0.19154612978889757,
+   0.2232212666145426
+  ],
+  "scratch_d3_s0": [
+   0.048084440969507425,
+   0.06606724003127443
+  ],
+  "scratch_d4_randsplit_s0": [
+   0.06411258795934324,
+   0.08405003909304144
+  ],
+  "scratch_d4_s0": [
+   0.07074863174354964,
+   0.09147771696637999
+  ],
+  "scratch_d5_s0": [
+   0.06293979671618452,
+   0.08326817826426897
+  ]
+ },
+ "confusions_lab": {
+  "ft_effb0_s0": [
+   {
+    "true": "Tomato: yellow leaf curl",
+    "pred": "Tomato: bacterial spot",
+    "n": 18,
+    "of": 803
+   },
+   {
+    "true": "Tomato: spider mites",
+    "pred": "Tomato: target spot",
+    "n": 8,
+    "of": 248
+   },
+   {
+    "true": "Potato: late blight",
+    "pred": "Tomato: late blight",
+    "n": 4,
+    "of": 148
+   },
+   {
+    "true": "Pepper: bacterial spot",
+    "pred": "Pepper: healthy",
+    "n": 4,
+    "of": 148
+   },
+   {
+    "true": "Corn: gray leaf spot",
+    "pred": "Corn: northern leaf blight",
+    "n": 4,
+    "of": 60
+   },
+   {
+    "true": "Corn: northern leaf blight",
+    "pred": "Corn: gray leaf spot",
+    "n": 3,
+    "of": 138
+   },
+   {
+    "true": "Pepper: bacterial spot",
+    "pred": "Orange: greening",
+    "n": 3,
+    "of": 148
+   },
+   {
+    "true": "Tomato: late blight",
+    "pred": "Tomato: early blight",
+    "n": 3,
+    "of": 284
+   }
+  ],
+  "ft_effb0_strong_bg_s0": [
+   {
+    "true": "Tomato: yellow leaf curl",
+    "pred": "Tomato: bacterial spot",
+    "n": 18,
+    "of": 803
+   },
+   {
+    "true": "Tomato: septoria leaf spot",
+    "pred": "Tomato: early blight",
+    "n": 8,
+    "of": 253
+   },
+   {
+    "true": "Tomato: septoria leaf spot",
+    "pred": "Tomato: bacterial spot",
+    "n": 7,
+    "of": 253
+   },
+   {
+    "true": "Corn: gray leaf spot",
+    "pred": "Corn: northern leaf blight",
+    "n": 7,
+    "of": 60
+   },
+   {
+    "true": "Tomato: spider mites",
+    "pred": "Tomato: target spot",
+    "n": 6,
+    "of": 248
+   },
+   {
+    "true": "Tomato: late blight",
+    "pred": "Tomato: early blight",
+    "n": 3,
+    "of": 284
+   },
+   {
+    "true": "Corn: northern leaf blight",
+    "pred": "Corn: gray leaf spot",
+    "n": 3,
+    "of": 138
+   },
+   {
+    "true": "Tomato: septoria leaf spot",
+    "pred": "Tomato: target spot",
+    "n": 2,
+    "of": 253
+   }
+  ]
+ },
+ "confusions_field": {
+  "ft_effb0_s0": [
+   {
+    "true": "Tomato: septoria leaf spot",
+    "pred": "Strawberry: leaf scorch",
+    "n": 70,
+    "of": 149
+   },
+   {
+    "true": "Corn: northern leaf blight",
+    "pred": "Corn: gray leaf spot",
+    "n": 59,
+    "of": 190
+   },
+   {
+    "true": "Corn: common rust",
+    "pred": "Corn: gray leaf spot",
+    "n": 53,
+    "of": 116
+   },
+   {
+    "true": "Potato: late blight",
+    "pred": "Tomato: late blight",
+    "n": 52,
+    "of": 103
+   },
+   {
+    "true": "Raspberry: healthy",
+    "pred": "Strawberry: leaf scorch",
+    "n": 52,
+    "of": 119
+   },
+   {
+    "true": "Blueberry: healthy",
+    "pred": "Strawberry: leaf scorch",
+    "n": 47,
+    "of": 114
+   },
+   {
+    "true": "Tomato: leaf mold",
+    "pred": "Tomato: late blight",
+    "n": 47,
+    "of": 91
+   },
+   {
+    "true": "Tomato: bacterial spot",
+    "pred": "Strawberry: leaf scorch",
+    "n": 41,
+    "of": 110
+   }
+  ],
+  "ft_effb0_strong_bg_s0": [
+   {
+    "true": "Corn: northern leaf blight",
+    "pred": "Corn: gray leaf spot",
+    "n": 90,
+    "of": 190
+   },
+   {
+    "true": "Corn: common rust",
+    "pred": "Corn: gray leaf spot",
+    "n": 73,
+    "of": 116
+   },
+   {
+    "true": "Potato: late blight",
+    "pred": "Tomato: late blight",
+    "n": 60,
+    "of": 103
+   },
+   {
+    "true": "Blueberry: healthy",
+    "pred": "Strawberry: leaf scorch",
+    "n": 58,
+    "of": 114
+   },
+   {
+    "true": "Tomato: septoria leaf spot",
+    "pred": "Tomato: early blight",
+    "n": 49,
+    "of": 149
+   },
+   {
+    "true": "Raspberry: healthy",
+    "pred": "Strawberry: leaf scorch",
+    "n": 47,
+    "of": 119
+   },
+   {
+    "true": "Peach: healthy",
+    "pred": "Strawberry: leaf scorch",
+    "n": 46,
+    "of": 111
+   },
+   {
+    "true": "Tomato: leaf mold",
+    "pred": "Tomato: late blight",
+    "n": 43,
+    "of": 91
+   }
+  ]
+ },
+ "species": {
+  "abl_noaug_s0": 0.35222830336200156,
+  "abl_nosmooth_s0": 0.3475371383893667,
+  "abl_nowd_s0": 0.37412040656763096,
+  "abl_sgd_s0": 0.3666927286942924,
+  "ft_deit_s_s0": 0.38780297107114936,
+  "ft_deit_s_strong_bg_s0": 0.5379202501954652,
+  "ft_effb0_randsplit_s0": 0.3862392494136044,
+  "ft_effb0_s0": 0.3733385457388585,
+  "ft_effb0_strong_bg_s0": 0.5043002345582487,
+  "ft_effb0_strong_s0": 0.4222048475371384,
+  "ft_effb0_strong_zoom_s0": 0.4612978889757623,
+  "ft_r50_s0": 0.3854573885848319,
+  "ft_r50_strong_bg_s0": 0.490226739640344,
+  "probe_effb0_s0": 0.4261141516810008,
+  "probe_r50_s0": 0.44136043784206413,
+  "scratch_d3_s0": 0.16614542611415167,
+  "scratch_d4_randsplit_s0": 0.20680218921032056,
+  "scratch_d4_s0": 0.22165754495699766,
+  "scratch_d5_s0": 0.21931196247068022
+ },
+ "top_wrong_predictions": {
+  "ft_effb0_s0": {
+   "Strawberry: leaf scorch": 627,
+   "Tomato: late blight": 383,
+   "Grape: esca": 157,
+   "Corn: gray leaf spot": 144,
+   "Grape: black rot": 143,
+   "Corn: healthy": 122
+  },
+  "ft_effb0_strong_bg_s0": {
+   "Strawberry: leaf scorch": 547,
+   "Tomato: late blight": 348,
+   "Corn: gray leaf spot": 204,
+   "Tomato: early blight": 191,
+   "Grape: black rot": 49,
+   "Pepper: bacterial spot": 49
+  }
+ },
+ "field_recall": {
+  "Tomato: late blight": 0.8558558558558559,
+  "Corn: gray leaf spot": 0.7727272727272727,
+  "Squash: powdery mildew": 0.5615384615384615,
+  "Tomato: early blight": 0.5340909090909091,
+  "Grape: healthy": 0.4782608695652174,
+  "Grape: black rot": 0.453125,
+  "Raspberry: healthy": 0.37815126050420167,
+  "Strawberry: healthy": 0.3541666666666667,
+  "Tomato: yellow leaf curl": 0.3466666666666667,
+  "Corn: northern leaf blight": 0.3157894736842105,
+  "Apple: healthy": 0.26373626373626374,
+  "Pepper: bacterial spot": 0.2535211267605634,
+  "Apple: apple scab": 0.24731182795698925,
+  "Pepper: healthy": 0.22950819672131148,
+  "Potato: early blight": 0.1592920353982301,
+  "Blueberry: healthy": 0.15789473684210525,
+  "Corn: common rust": 0.14655172413793102,
+  "Potato: late blight": 0.13592233009708737,
+  "Tomato: septoria leaf spot": 0.12751677852348994,
+  "Tomato: leaf mold": 0.0989010989010989,
+  "Soybean: healthy": 0.046153846153846156,
+  "Tomato: mosaic virus": 0.037037037037037035,
+  "Apple: cedar apple rust": 0.03409090909090909,
+  "Tomato: healthy": 0.031746031746031744,
+  "Tomato: bacterial spot": 0.02727272727272727,
+  "Peach: healthy": 0.018018018018018018,
+  "Cherry: healthy": 0.017543859649122806
+ },
+ "comparisons": {
+  "ft_effb0 -> ft_effb0_strong": {
+   "diff": 3.5835287985405264,
+   "ci": [
+    2.5537529319781074,
+    4.600273651290069
+   ],
+   "n": 2558,
+   "a_seeds": [
+    17.279124315871776,
+    17.787333854573887,
+    15.207193119624707
+   ],
+   "b_seeds": [
+    19.507427677873338,
+    20.64112587959343,
+    20.875684128225174
+   ]
+  },
+  "ft_effb0_strong -> ft_effb0_strong_zoom": {
+   "diff": 2.8407610112066717,
+   "ci": [
+    2.019807140995569,
+    3.5835287985405264
+   ],
+   "n": 2558,
+   "a_seeds": [
+    19.507427677873338,
+    20.64112587959343,
+    20.875684128225174
+   ],
+   "b_seeds": [
+    21.970289288506645,
+    23.377638780297108,
+    24.19859265050821
+   ]
+  },
+  "ft_effb0_strong_zoom -> ft_effb0_strong_bg": {
+   "diff": 4.15689340630701,
+   "ci": [
+    3.1795673703414122,
+    5.147250456085483
+   ],
+   "n": 2558,
+   "a_seeds": [
+    21.970289288506645,
+    23.377638780297108,
+    24.19859265050821
+   ],
+   "b_seeds": [
+    26.70054730258014,
+    26.817826426896012,
+    28.498827208756843
+   ]
+  },
+  "ft_effb0 -> ft_effb0_strong_bg": {
+   "diff": 10.581183216054209,
+   "ci": [
+    9.330205890018242,
+    11.858222569715922
+   ],
+   "n": 2558,
+   "a_seeds": [
+    17.279124315871776,
+    17.787333854573887,
+    15.207193119624707
+   ],
+   "b_seeds": [
+    26.70054730258014,
+    26.817826426896012,
+    28.498827208756843
+   ]
+  },
+  "ft_r50 -> ft_r50_strong_bg": {
+   "diff": 6.333072713057076,
+   "ci": [
+    4.769351055512119,
+    7.85867865519937
+   ],
+   "n": 2558,
+   "a_seeds": [
+    21.071149335418298
+   ],
+   "b_seeds": [
+    27.404222048475376
+   ]
+  },
+  "ft_deit_s -> ft_deit_s_strong_bg": {
+   "diff": 10.125097732603596,
+   "ci": [
+    8.36591086786552,
+    11.806098514464425
+   ],
+   "n": 2558,
+   "a_seeds": [
+    18.647380766223613
+   ],
+   "b_seeds": [
+    28.77247849882721
+   ]
+  },
+  "ft_effb0 -> ft_r50": {
+   "diff": 4.313265572061507,
+   "ci": [
+    2.8277299973937984,
+    5.759708105290593
+   ],
+   "n": 2558,
+   "a_seeds": [
+    17.279124315871776,
+    17.787333854573887,
+    15.207193119624707
+   ],
+   "b_seeds": [
+    21.071149335418298
+   ]
+  },
+  "ft_effb0 -> ft_deit_s": {
+   "diff": 1.889497002866824,
+   "ci": [
+    0.5082095387021123,
+    3.232017200938232
+   ],
+   "n": 2558,
+   "a_seeds": [
+    17.279124315871776,
+    17.787333854573887,
+    15.207193119624707
+   ],
+   "b_seeds": [
+    18.647380766223613
+   ]
+  },
+  "probe_effb0 -> ft_effb0": {
+   "diff": -1.8894970028668243,
+   "ci": [
+    -3.375358352879855,
+    -0.3127443315089927
+   ],
+   "n": 2558,
+   "a_seeds": [
+    18.647380766223613
+   ],
+   "b_seeds": [
+    17.279124315871776,
+    17.787333854573887,
+    15.207193119624707
+   ]
+  },
+  "ft_effb0_strong_bg -> ft_deit_s_strong_bg": {
+   "diff": 1.4334115194162118,
+   "ci": [
+    0.1039223351576763,
+    2.762574928329425
+   ],
+   "n": 2558,
+   "a_seeds": [
+    26.70054730258014,
+    26.817826426896012,
+    28.498827208756843
+   ],
+   "b_seeds": [
+    28.77247849882721
+   ]
+  },
+  "probe_r50 -> ft_r50": {
+   "diff": 0.3518373729476153,
+   "ci": [
+    -1.4073494917904612,
+    2.071931196247068
+   ],
+   "n": 2558,
+   "a_seeds": [
+    20.71931196247068
+   ],
+   "b_seeds": [
+    21.071149335418298
+   ]
+  },
+  "ft_effb0_strong_bg -> few_from_pv_f10": {
+   "diff": 16.242937853107343,
+   "ci": [
+    11.299435028248586,
+    21.331214689265515
+   ],
+   "n": 236,
+   "a_seeds": [
+    38.983050847457626,
+    35.16949152542373,
+    38.13559322033898
+   ],
+   "b_seeds": [
+    54.23728813559322,
+    54.66101694915254,
+    52.118644067796616
+   ]
+  },
+  "few_from_imagenet_f10 -> few_from_pv_f10": {
+   "diff": 16.38418079096045,
+   "ci": [
+    12.143361581920901,
+    20.62146892655367
+   ],
+   "n": 236,
+   "a_seeds": [
+    34.32203389830508,
+    39.40677966101695,
+    38.13559322033898
+   ],
+   "b_seeds": [
+    54.23728813559322,
+    54.66101694915254,
+    52.118644067796616
+   ]
+  },
+  "few_from_imagenet_f25 -> few_from_pv_f25": {
+   "diff": 12.28813559322034,
+   "ci": [
+    8.192090395480227,
+    16.528954802259868
+   ],
+   "n": 236,
+   "a_seeds": [
+    51.271186440677965,
+    48.728813559322035,
+    46.186440677966104
+   ],
+   "b_seeds": [
+    61.86440677966102,
+    59.7457627118644,
+    61.440677966101696
+   ]
+  },
+  "few_from_imagenet_f50 -> few_from_pv_f50": {
+   "diff": 5.7909604519774005,
+   "ci": [
+    1.9774011299435037,
+    9.745762711864407
+   ],
+   "n": 236,
+   "a_seeds": [
+    62.71186440677966,
+    57.6271186440678,
+    58.89830508474576
+   ],
+   "b_seeds": [
+    66.52542372881356,
+    63.983050847457626,
+    66.10169491525424
+   ]
+  },
+  "few_from_imagenet_f100 -> few_from_pv_f100": {
+   "diff": 4.378531073446327,
+   "ci": [
+    0.9887005649717511,
+    7.913135593220321
+   ],
+   "n": 236,
+   "a_seeds": [
+    67.37288135593221,
+    68.22033898305084,
+    63.983050847457626
+   ],
+   "b_seeds": [
+    68.64406779661016,
+    72.03389830508475,
+    72.03389830508475
+   ]
+  },
+  "coarse": {
+   "ft_effb0": {
+    "crop": 0.37151420380505606,
+    "healthy_or_not": 0.7053687776909042,
+    "class_given_crop": 0.45186276751626203
+   },
+   "ft_effb0_strong_bg": {
+    "crop": 0.5174615585092521,
+    "healthy_or_not": 0.7813395882199635,
+    "class_given_crop": 0.5283065990242767
+   },
+   "ft_r50_strong_bg": {
+    "crop": 0.490226739640344,
+    "healthy_or_not": 0.8127443315089914,
+    "class_given_crop": 0.5590111642743222
+   },
+   "ft_deit_s_strong_bg": {
+    "crop": 0.5379202501954652,
+    "healthy_or_not": 0.7853792025019547,
+    "class_given_crop": 0.5348837209302325
+   },
+   "few_from_pv_f100": {
+    "crop": 0.903954802259887,
+    "healthy_or_not": 0.9477401129943502,
+    "class_given_crop": 0.784320258468373
+   },
+   "always_diseased": 0.6692728694292416
+  }
+ },
+ "extras": {
+  "lab_acc_ft_effb0_strong_bg": {
+   "shared_classes": 0.9879034746651855,
+   "lab_only_classes": 0.9966132603881724
+  },
+  "lab_acc_few_from_pv_f10": {
+   "shared_classes": 0.9132259458125038,
+   "lab_only_classes": 0.7177282792757588
+  },
+  "lab_acc_few_from_pv_f25": {
+   "shared_classes": 0.8974881194840462,
+   "lab_only_classes": 0.574182623420607
+  },
+  "lab_acc_few_from_pv_f50": {
+   "shared_classes": 0.8389187187557859,
+   "lab_only_classes": 0.39260127654031524
+  },
+  "lab_acc_few_from_pv_f100": {
+   "shared_classes": 0.7871381842868604,
+   "lab_only_classes": 0.23993747557639702
+  },
+  "ft_effb0": {
+   "predicted_lab_only": 0.33815480844409695,
+   "predicted_leaf_scorch": 0.23703414125618974,
+   "recall": {
+    "Tomato: late blight": 0.6546546546546547,
+    "Corn: gray leaf spot": 0.6515151515151515,
+    "Pepper: healthy": 0.4262295081967213,
+    "Squash: powdery mildew": 0.4025641025641026,
+    "Grape: black rot": 0.3020833333333333,
+    "Corn: northern leaf blight": 0.2543859649122807,
+    "Tomato: early blight": 0.25,
+    "Tomato: yellow leaf curl": 0.23555555555555555,
+    "Grape: healthy": 0.2028985507246377,
+    "Apple: healthy": 0.17216117216117216,
+    "Pepper: bacterial spot": 0.15492957746478872,
+    "Tomato: septoria leaf spot": 0.14317673378076062,
+    "Apple: apple scab": 0.1111111111111111,
+    "Raspberry: healthy": 0.09803921568627451,
+    "Potato: early blight": 0.08849557522123894,
+    "Blueberry: healthy": 0.0847953216374269,
+    "Strawberry: healthy": 0.059027777777777776,
+    "Potato: late blight": 0.05501618122977346,
+    "Corn: common rust": 0.04597701149425287,
+    "Tomato: leaf mold": 0.03296703296703297,
+    "Apple: cedar apple rust": 0.026515151515151516,
+    "Tomato: healthy": 0.021164021164021163,
+    "Peach: healthy": 0.003003003003003003,
+    "Cherry: healthy": 0.0,
+    "Soybean: healthy": 0.0,
+    "Tomato: bacterial spot": 0.0,
+    "Tomato: mosaic virus": 0.0
+   }
+  },
+  "ft_effb0_strong_bg": {
+   "predicted_lab_only": 0.2237425071670576,
+   "predicted_leaf_scorch": 0.15923898879332812,
+   "recall": {
+    "Tomato: late blight": 0.8228228228228228,
+    "Corn: gray leaf spot": 0.7222222222222222,
+    "Squash: powdery mildew": 0.5641025641025641,
+    "Tomato: early blight": 0.5378787878787878,
+    "Grape: healthy": 0.5314009661835749,
+    "Grape: black rot": 0.484375,
+    "Raspberry: healthy": 0.35294117647058826,
+    "Tomato: yellow leaf curl": 0.3288888888888889,
+    "Corn: northern leaf blight": 0.3192982456140351,
+    "Pepper: bacterial spot": 0.3004694835680751,
+    "Strawberry: healthy": 0.2951388888888889,
+    "Pepper: healthy": 0.29508196721311475,
+    "Apple: healthy": 0.2673992673992674,
+    "Apple: apple scab": 0.25089605734767023,
+    "Corn: common rust": 0.1810344827586207,
+    "Tomato: septoria leaf spot": 0.1789709172259508,
+    "Potato: late blight": 0.1779935275080906,
+    "Blueberry: healthy": 0.17251461988304093,
+    "Potato: early blight": 0.15339233038348082,
+    "Tomato: leaf mold": 0.10622710622710622,
+    "Soybean: healthy": 0.07692307692307693,
+    "Tomato: mosaic virus": 0.04938271604938271,
+    "Apple: cedar apple rust": 0.03787878787878788,
+    "Tomato: bacterial spot": 0.021212121212121213,
+    "Peach: healthy": 0.018018018018018018,
+    "Cherry: healthy": 0.011695906432748537,
+    "Tomato: healthy": 0.010582010582010581
+   }
+  }
+ }
+}

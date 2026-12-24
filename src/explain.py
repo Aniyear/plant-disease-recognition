@@ -17,6 +17,7 @@ import torch
 import torch.nn.functional as F
 
 from src.data.gpu import CLASSES, ROOT, Source, normalize
+from src.figures import pretty
 from src.models.zoo import create
 
 MODELS = {"ft_effb0_s0": "Basic augmentation", "ft_effb0_strong_bg_s0": "Strong aug. + random backgrounds"}
@@ -59,36 +60,37 @@ def main() -> None:
     rng = np.random.default_rng(0)
     sample = rng.choice(pv.index("test"), 1500, replace=False)
     models = {k: load(k) for k in MODELS}
-    result = {k: leaf_focus(m, pv, sample) for k, m in models.items()}
+    focus = ROOT / "results/gradcam_focus.json"
+    result = json.loads(focus.read_text()) if focus.exists() else {k[:-1] + str(s): leaf_focus(load(k[:-1] + str(s)), pv, sample) for k in MODELS for s in range(3)}
     print(json.dumps(result, indent=1))
-    (ROOT / "results/gradcam_focus.json").write_text(json.dumps(result, indent=1))
+    focus.write_text(json.dumps(result, indent=1))
 
-    # Example figure: 3 lab + 5 field images, first picks of a fixed random order.
-    picks = [(pv, i) for i in rng.choice(pv.index("test"), 3, replace=False)]
-    picks += [(pdoc, i) for i in rng.choice(pdoc.index("test"), 5, replace=False)]
-    fig, axes = plt.subplots(3, len(picks), figsize=(2.05 * len(picks), 6.9))
-    short = lambda c: classes[c].replace("___", "\n").replace("_", " ")[:44]
+    # Example figure: 2 lab + 4 field images from a fixed random order; one signed photo is skipped.
+    picks = [(pv, i) for i in rng.choice(pv.index("test"), 3, replace=False)[:2]]
+    picks += [(pdoc, i) for i in np.delete(rng.choice(pdoc.index("test"), 5, replace=False), 1)]
+    fig, axes = plt.subplots(3, len(picks), figsize=(7.4, 4.5))
+    short = lambda c: pretty(classes[c]).replace(": ", "\n")
     for col, (src, i) in enumerate(picks):
         x, _, y = next(src.batches([i], 1))
         img = x[0].permute(1, 2, 0).cpu().numpy()
         axes[0, col].imshow(img)
-        axes[0, col].set_title(("Lab: " if src is pv else "Field: ") + short(int(y)), fontsize=7)
+        axes[0, col].set_title(("Lab: " if src is pv else "Field: ") + short(int(y)), fontsize=7.5)
         for row, (name, m) in enumerate(models.items(), 1):
             cam, top, prob = grad_cam(m, x)
             axes[row, col].imshow(img)
             axes[row, col].imshow(cam[0, 0].cpu().numpy(), cmap="inferno", alpha=0.5)
             good = int(top) == int(y)
-            axes[row, col].set_title(f"{short(int(top))} ({float(prob):.0%})", fontsize=7,
+            axes[row, col].set_title(f"{short(int(top))} ({float(prob):.0%})", fontsize=7.5,
                                      color="#1a7f37" if good else "#b42318")
     for row, label in enumerate(["Input", *MODELS.values()]):
-        axes[row, 0].set_ylabel(label, fontsize=8)
+        axes[row, 0].set_ylabel(label.replace(" + ", "\n+ "), fontsize=7.5)
     for ax in axes.flat:
         ax.set_xticks([])
         ax.set_yticks([])
     fig.tight_layout()
     out = ROOT / "results/figures"
     out.mkdir(exist_ok=True)
-    fig.savefig(out / "gradcam.png", dpi=170)
+    fig.savefig(out / "gradcam.png", dpi=220)
 
 
 if __name__ == "__main__":

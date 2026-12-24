@@ -1,12 +1,14 @@
 """Build every table and figure of the report from results/ (no number is typed by hand).
 
-    python -m src.figures      # writes results/summary.csv, results/analysis.json, results/figures/*.png
+    python -m src.figures            # results/summary.csv, results/analysis.json, result figures
+    python -m src.figures --data     # also redraw the two dataset figures (slow)
 """
 
 from __future__ import annotations
 
 import json
 import re
+import sys
 from collections import defaultdict
 
 import matplotlib.pyplot as plt
@@ -33,6 +35,7 @@ NAMES = {
     "ft_effb0": "EfficientNet-B0, fine-tuned", "ft_r50": "ResNet-50, fine-tuned",
     "ft_deit_s": "DeiT-S, fine-tuned",
     "ft_effb0_strong": "EfficientNet-B0 + strong aug.",
+    "ft_effb0_strong_zoom": "EfficientNet-B0 + strong aug., wide zoom",
     "ft_effb0_strong_bg": "EfficientNet-B0 + strong aug. + backgrounds",
     "ft_r50_strong_bg": "ResNet-50 + strong aug. + backgrounds",
     "ft_deit_s_strong_bg": "DeiT-S + strong aug. + backgrounds",
@@ -124,6 +127,112 @@ def few_shot(df: pd.DataFrame) -> dict:
     return out
 
 
+def remedies(df: pd.DataFrame) -> None:
+    """Field accuracy of every lab-only recipe: small dots are seeds, the large dot is their mean."""
+    rows = ["ft_effb0", "ft_effb0_strong", "ft_effb0_strong_zoom", "ft_effb0_strong_bg",
+            "ft_r50", "ft_r50_strong_bg", "ft_deit_s", "ft_deit_s_strong_bg"]
+    y = [9, 8, 7, 6, 4.4, 3.4, 1.8, 0.8]
+    fig, ax = plt.subplots(figsize=(6.6, 3.5))
+    for k, yy in zip(rows, y):
+        v = df[df.run == k]["pd_all.acc"].to_numpy() * 100
+        color = FIELD if k.endswith("_bg") else GREY
+        ax.hlines(yy, 0, v.mean(), color=color, lw=2)
+        ax.scatter(v.mean(), yy, s=58, color=color, zorder=3)
+        if len(v) > 1:
+            ax.scatter(v, [yy - 0.33] * len(v), s=9, color=color, zorder=3)
+        ax.text(max(v.mean(), v.max()) + 0.7, yy, f"{v.mean():.1f}", va="center", fontsize=8.5)
+    ax.set_yticks(y, [NAMES[k] for k in rows])
+    ax.set_xlim(0, 33)
+    ax.set_ylim(0, 9.6)
+    ax.set_xlabel("Accuracy on all 2,558 PlantDoc images, %")
+    ax.grid(axis="x", color="#eef0ee")
+    ax.set_axisbelow(True)
+    ax.tick_params(length=0)
+    fig.savefig(FIG / "remedies.png")
+    plt.close(fig)
+
+
+def views(mean: pd.DataFrame) -> None:
+    """The same lab test images, complete and with the background or the leaf blacked out."""
+    rows = ["scratch_d4", "ft_effb0", "ft_effb0_strong", "ft_effb0_strong_zoom", "ft_effb0_strong_bg",
+            "ft_r50", "ft_r50_strong_bg", "ft_deit_s", "ft_deit_s_strong_bg"][::-1]
+    fig, ax = plt.subplots(figsize=(6.6, 3.7))
+    y = np.arange(len(rows))
+    cols = (("pv_test.acc", LAB, "Complete image"), ("pv_test_leaf.acc", THIRD, "Leaf only"),
+            ("pv_test_background.acc", GREY, "Background only"))
+    ax.hlines(y, 0, 100, color="#eef0ee", lw=1, zorder=0)
+    for c, color, label in cols:
+        v = mean.loc[rows, c].to_numpy() * 100
+        ax.scatter(v, y, s=52, color=color, label=label, zorder=3)
+        if c != "pv_test.acc":
+            for i, t in enumerate(v):
+                ax.text(t - 2, i, f"{t:.0f}", va="center", ha="right", fontsize=8.5)
+    ax.set_yticks(y, [NAMES[k] for k in rows])
+    ax.set_xlim(0, 103)
+    ax.set_xlabel("Accuracy on PlantVillage test images, %")
+    ax.tick_params(length=0)
+    ax.legend(loc="lower center", bbox_to_anchor=(0.35, 1.0), ncol=3)
+    fig.savefig(FIG / "views.png")
+    plt.close(fig)
+
+
+def hits(run: str, pdoc: Source, idx) -> np.ndarray:
+    """Seeds x images matrix: 1 where the prediction is correct."""
+    files = sorted((ROOT / "results/preds").glob(f"{run}_s?.npz"))
+    return np.stack([(np.load(f)["pd_all"][idx].argmax(1) == pdoc.labels[idx]) for f in files]).astype(float)
+
+
+def comparisons(pdoc: Source, species, classes) -> dict:
+    """Paired bootstrap over images of seed-averaged accuracy differences, in percentage points."""
+    every, test = pdoc.index("all"), pdoc.index("test")
+    pairs = [("ft_effb0", "ft_effb0_strong", every), ("ft_effb0_strong", "ft_effb0_strong_zoom", every),
+             ("ft_effb0_strong_zoom", "ft_effb0_strong_bg", every), ("ft_effb0", "ft_effb0_strong_bg", every),
+             ("ft_r50", "ft_r50_strong_bg", every), ("ft_deit_s", "ft_deit_s_strong_bg", every),
+             ("ft_effb0", "ft_r50", every), ("ft_effb0", "ft_deit_s", every), ("probe_effb0", "ft_effb0", every),
+             ("ft_effb0_strong_bg", "ft_deit_s_strong_bg", every), ("probe_r50", "ft_r50", every),
+             ("ft_effb0_strong_bg", "few_from_pv_f10", test)]
+    pairs += [(f"few_from_imagenet_f{f}", f"few_from_pv_f{f}", test) for f in (10, 25, 50, 100)]
+    out = {}
+    for a, b, idx in pairs:
+        ha, hb = hits(a, pdoc, idx), hits(b, pdoc, idx)
+        d = (hb.mean(0) - ha.mean(0)) * 100
+        rng = np.random.default_rng(0)
+        boot = d[rng.integers(0, len(d), (2000, len(d)))].mean(1)
+        out[f"{a} -> {b}"] = {"diff": d.mean(), "ci": np.percentile(boot, [2.5, 97.5]).tolist(), "n": len(idx),
+                              "a_seeds": (ha.mean(1) * 100).tolist(), "b_seeds": (hb.mean(1) * 100).tolist()}
+    healthy = np.array([c.endswith("healthy") for c in classes])
+    out["coarse"] = {}
+    for run in ("ft_effb0", "ft_effb0_strong_bg", "ft_r50_strong_bg", "ft_deit_s_strong_bg", "few_from_pv_f100"):
+        idx = test if run.startswith("few") else every
+        res = []
+        for f in sorted((ROOT / "results/preds").glob(f"{run}_s?.npz")):
+            pred, y = np.load(f)["pd_all"][idx].argmax(1), pdoc.labels[idx]
+            sp = species[pred] == species[y]
+            res.append([sp.mean(), (healthy[pred] == healthy[y]).mean(), (pred == y)[sp].mean()])
+        out["coarse"][run] = dict(zip(("crop", "healthy_or_not", "class_given_crop"), np.mean(res, 0).tolist()))
+    y = pdoc.labels
+    out["coarse"]["always_diseased"] = float((~healthy[y]).mean())
+    return out
+
+
+def extras(pv: Source, pdoc: Source, classes) -> dict:
+    """Seed-averaged facts quoted in the report text."""
+    out, te, shared = {}, pv.index("test"), np.unique(pdoc.labels)
+    seen = np.isin(pv.labels[te], shared)
+    for run in ("ft_effb0_strong_bg", "few_from_pv_f10", "few_from_pv_f25", "few_from_pv_f50", "few_from_pv_f100"):
+        ok = np.stack([np.load(f)["pv_test"].argmax(1) == pv.labels[te]
+                       for f in sorted((ROOT / "results/preds").glob(f"{run}_s?.npz"))])
+        out[f"lab_acc_{run}"] = {"shared_classes": float(ok[:, seen].mean()), "lab_only_classes": float(ok[:, ~seen].mean())}
+    for run in ("ft_effb0", "ft_effb0_strong_bg"):
+        preds = np.stack([np.load(f)["pd_all"].argmax(1) for f in sorted((ROOT / "results/preds").glob(f"{run}_s?.npz"))])
+        recall = {pretty(classes[c]): float((preds[:, pdoc.labels == c] == c).mean()) for c in shared}
+        scorch = classes.index("Strawberry___Leaf_scorch")
+        out[run] = {"predicted_lab_only": float((~np.isin(preds, shared)).mean()),
+                    "predicted_leaf_scorch": float((preds == scorch).mean()),
+                    "recall": dict(sorted(recall.items(), key=lambda t: -t[1]))}
+    return out
+
+
 def curves() -> None:
     keys = [("scratch_d4_s0", "CNN from scratch", THIRD), ("ft_effb0_s0", "EfficientNet-B0", LAB),
             ("ft_effb0_strong_bg_s0", "EfficientNet-B0, strong aug. + backgrounds", FIELD)]
@@ -155,12 +264,15 @@ def confusions(y, pred, classes, k=8) -> list:
 
 def field_confusion_figure(y, pred, classes) -> None:
     present = np.unique(y)
-    cm = confusion_matrix(y, pred, labels=range(len(classes)))[np.ix_(present, present)]
+    full = confusion_matrix(y, pred, labels=range(len(classes)))[present]
+    # PlantVillage classes without field images are always wrong here; they share the last column.
+    cm = np.column_stack([full[:, present], full.sum(1) - full[:, present].sum(1)])
     cm = cm / np.maximum(np.bincount(y, minlength=len(classes))[present][:, None], 1) * 100
     fig, ax = plt.subplots(figsize=(6.8, 6.0))
     im = ax.imshow(cm, cmap="Greens", vmin=0, vmax=100)
     names = [pretty(classes[c]) for c in present]
-    ax.set_xticks(range(len(names)), names, rotation=90, fontsize=6.5)
+    ax.axvline(len(names) - 0.5, color=MUTED, lw=0.8)
+    ax.set_xticks(range(len(names) + 1), names + ["11 lab-only classes"], rotation=90, fontsize=6.5)
     ax.set_yticks(range(len(names)), names, fontsize=6.5)
     ax.set_xlabel("Predicted")
     ax.set_ylabel("True")
@@ -219,13 +331,17 @@ def main() -> None:
     df = load_runs()
     num = [c for c in df.columns if c not in ("run", "seed")]
     mean, std = df.groupby("run")[num].mean(), df.groupby("run")[num].std()
-    summary = mean.join(std[[c for c in num if c.endswith(("acc", "macro_f1"))]], rsuffix="_std")
+    summary = mean.join(
+        std[[c for c in num if c.endswith(("acc", "macro_f1"))]].add_suffix("_std"))
     summary.insert(0, "seeds", df.groupby("run").size())
     summary.to_csv(ROOT / "results/summary.csv", float_format="%.5f")
 
-    eda(pv, pdoc, classes)
+    if "--data" in sys.argv:
+        eda(pv, pdoc, classes)
     lab_vs_field(mean, base)
     curves()
+    remedies(df)
+    views(mean)
     out = {"few_shot": few_shot(df), "ci": {}, "confusions_lab": {}, "confusions_field": {}, "species": {}}
     te = pv.index("test")
     species = np.array([c.split("___")[0] for c in classes])
@@ -247,6 +363,8 @@ def main() -> None:
             field_confusion_figure(pdoc.labels, pred, classes)
             rec = {pretty(classes[c]): float((pred[pdoc.labels == c] == c).mean()) for c in np.unique(pdoc.labels)}
             out["field_recall"] = dict(sorted(rec.items(), key=lambda t: -t[1]))
+    out["comparisons"] = comparisons(pdoc, species, classes)
+    out["extras"] = extras(pv, pdoc, classes)
     (ROOT / "results/analysis.json").write_text(json.dumps(out, indent=1))
     cols = ["seeds", "pv_test.acc", "pv_test.macro_f1", "pd_test.acc", "pd_all.acc", "pd_all.macro_f1",
             "pd_all_27way.acc", "pv_test_leaf.acc", "pv_test_background.acc", "minutes"]

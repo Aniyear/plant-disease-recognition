@@ -5,7 +5,26 @@ Final project for **CV 4 — Computer Vision and Image Recognition** (Astana IT 
 **Research question.** How well do models trained on lab-condition leaf images (PlantVillage)
 generalize to in-field photos (PlantDoc), and which techniques reduce this domain gap?
 
-> Status: week 1, setup. Results will be added as experiments complete.
+> Status: experiments complete (51 runs). Reports and slides are in `report/`.
+
+## Results
+
+| Model | Lab (PlantVillage test) | Field (all 2,558 PlantDoc images) |
+|---|---|---|
+| HOG + colour, logistic regression | 88.5% | 3.9% |
+| CNN from scratch, 4 blocks | 97.8% | 8.1% |
+| EfficientNet-B0, fine-tuned (3 seeds) | 99.0% | 16.8% |
+| + strong augmentation (3 seeds) | 99.2% | 20.3% |
+| + wide zoom (3 seeds) | 99.3% | 23.2% |
+| + random backgrounds (3 seeds) | 99.1% | 27.3% |
+| DeiT-S, strong augmentation + random backgrounds | 99.0% | 28.8% |
+
+Fine-tuning on 232 / 2,322 labelled field photos gives 53.7% / 70.9% on the 236 official PlantDoc
+test images (37.4% without them). The two field scores use different images and must not be mixed.
+All settings: `results/summary.csv`, one file per run: `results/runs/`.
+
+`results/runs_v1_shear/` holds a discarded first series: its augmentation sheared the leaf when a
+rotation met a single flip. It is kept for comparison only.
 
 ## Data
 
@@ -31,29 +50,43 @@ Downloaded data: PlantVillage 54,305 color / 54,306 segmented images in 38 class
 PlantDoc 2,336 train (28 classes) / 236 test (27 classes). 87 PlantDoc file names contain
 characters Windows forbids (e.g. `?`) and are renamed with `_` on export.
 
+## Reproduce
+
+```powershell
+python -m src.data.prepare        # splits, 224x224 cache, leaf masks
+python -m src.baselines           # HOG + colour, 8 border pixels
+python -m src.train --all         # 51 runs, about 5 hours on an RTX 3060 Laptop
+python -m src.eda                 # dataset statistics
+python -m src.explain             # Grad-CAM
+python -m src.figures             # tables and figures from results/
+python -m app.app                 # local Gradio demo (needs checkpoints/few_from_pv_f100_s0.pt)
+```
+
+Reports: `node report/03_final_report.js` (needs the npm package `docx`), slides: `node report/slides.js`
+(needs `pptxgenjs`). Both read their numbers from `results/`.
+
 ## Repository layout
 
 ```
-configs/     experiment configs (one YAML per experiment)
-data/        raw data (gitignored) and fixed split files (committed)
-src/         datasets, models, training and evaluation code
-scripts/     data download, environment check
-notebooks/   EDA and result analysis
-results/     metrics and figures
+configs/     all experiments in one YAML file
+data/        raw data and cache (gitignored), split files (committed)
+src/         data pipeline, models, training, statistics, figures, Grad-CAM
+scripts/     data download, environment check, latency
+results/     metrics of every run, summary tables, figures
 app/         Gradio demo
-report/      report and slides
+report/      three reports (docx, pdf), slides and their build scripts
 notes/       literature notes
 ```
 
-## Experiments (plan)
+## Experiments
 
 | ID | Experiment |
 |---|---|
-| E1 | Linear baseline: HOG + color features → Logistic Regression / Linear SVM |
-| E2 | CNN from scratch |
-| E3 | Transfer learning: ResNet-50, EfficientNet-B0 (linear probe vs fine-tuning) |
-| E4 | Regularization and optimization ablation |
-| E5 | Cross-domain evaluation on PlantDoc + Grad-CAM |
-| E6 | Closing the domain gap: augmentation, background removal, few-shot fine-tuning |
-| E7 | Vision Transformer vs CNN (stretch) |
-| E8 | Efficiency: params, FLOPs, latency (stretch) |
+| E1 | HOG + colour with logistic regression / linear SVM; random forest on 8 border pixels |
+| E2 | CNN from scratch with 3, 4 and 5 blocks |
+| E3 | EfficientNet-B0 and ResNet-50, linear probe and fine-tuning |
+| E4 | Ablation: augmentation, label smoothing, weight decay, optimizer |
+| E5 | Random split against split by leaf |
+| E6 | Strong augmentation, wide zoom (control), random backgrounds |
+| E7 | DeiT-S against the CNNs |
+| E8 | Fine-tuning on 10 to 100% of the PlantDoc training images |

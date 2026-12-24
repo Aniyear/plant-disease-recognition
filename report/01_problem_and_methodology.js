@@ -100,8 +100,8 @@ save("01_problem_and_methodology.docx", "Plant Disease Recognition: Problem Stat
     "Configurations with one seed give no estimate of run-to-run variation."]),
 
   h1("7. Status and next steps"),
-  p("The data pipeline, the split files and the baselines are complete, and a first full series of training runs has been carried out. A visual check of augmented images then revealed an error: when a rotation was combined with a single flip, the leaf was also sheared. The transform has been corrected and verified, and the whole series is being repeated with unchanged hyper-parameters. Only results of the corrected series will be used for conclusions."),
-  p("The final report will present these results, the Grad-CAM and error analysis, and the answer to each hypothesis."),
+  p("The data pipeline, the split files and the baselines are complete, and a first full series of training runs has been carried out. A visual check of augmented images then revealed an error: when a rotation was combined with a single flip, the leaf was also sheared. The transform was corrected and verified, and the whole series was repeated with unchanged hyper-parameters. All 51 runs of the corrected series are complete, and only their results will be used for conclusions."),
+  p("The remaining work is the analysis. The final report will present the results, the Grad-CAM and error analysis, and the answer to each hypothesis."),
 
   h1("References"),
   refs([
