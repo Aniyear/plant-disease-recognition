@@ -1,0 +1,132 @@
+dataset,subset,class,n_images
+plantvillage,color,Apple___Apple_scab,630
+plantvillage,color,Apple___Black_rot,621
+plantvillage,color,Apple___Cedar_apple_rust,275
+plantvillage,color,Apple___healthy,1645
+plantvillage,color,Blueberry___healthy,1502
+plantvillage,color,Cherry_(including_sour)___healthy,854
+plantvillage,color,Cherry_(including_sour)___Powdery_mildew,1052
+plantvillage,color,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,513
+plantvillage,color,Corn_(maize)___Common_rust_,1192
+plantvillage,color,Corn_(maize)___healthy,1162
+plantvillage,color,Corn_(maize)___Northern_Leaf_Blight,985
+plantvillage,color,Grape___Black_rot,1180
+plantvillage,color,Grape___Esca_(Black_Measles),1383
+plantvillage,color,Grape___healthy,423
+plantvillage,color,Grape___Leaf_blight_(Isariopsis_Leaf_Spot),1076
+plantvillage,color,Orange___Haunglongbing_(Citrus_greening),5507
+plantvillage,color,Peach___Bacterial_spot,2297
+plantvillage,color,Peach___healthy,360
+plantvillage,color,"Pepper,_bell___Bacterial_spot",997
+plantvillage,color,"Pepper,_bell___healthy",1478
+plantvillage,color,Potato___Early_blight,1000
+plantvillage,color,Potato___healthy,152
+plantvillage,color,Potato___Late_blight,1000
+plantvillage,color,Raspberry___healthy,371
+plantvillage,color,Soybean___healthy,5090
+plantvillage,color,Squash___Powdery_mildew,1835
+plantvillage,color,Strawberry___healthy,456
+plantvillage,color,Strawberry___Leaf_scorch,1109
+plantvillage,color,Tomato___Bacterial_spot,2127
+plantvillage,color,Tomato___Early_blight,1000
+plantvillage,color,Tomato___healthy,1591
+plantvillage,color,Tomato___Late_blight,1909
+plantvillage,color,Tomato___Leaf_Mold,952
+plantvillage,color,Tomato___Septoria_leaf_spot,1771
+plantvillage,color,Tomato___Spider_mites Two-spotted_spider_mite,1676
+plantvillage,color,Tomato___Target_Spot,1404
+plantvillage,color,Tomato___Tomato_mosaic_virus,373
+plantvillage,color,Tomato___Tomato_Yellow_Leaf_Curl_Virus,5357
+plantvillage,segmented,Apple___Apple_scab,630
+plantvillage,segmented,Apple___Black_rot,621
+plantvillage,segmented,Apple___Cedar_apple_rust,275
+plantvillage,segmented,Apple___healthy,1645
+plantvillage,segmented,Blueberry___healthy,1502
+plantvillage,segmented,Cherry_(including_sour)___healthy,854
+plantvillage,segmented,Cherry_(including_sour)___Powdery_mildew,1052
+plantvillage,segmented,Corn_(maize)___Cercospora_leaf_spot Gray_leaf_spot,513
+plantvillage,segmented,Corn_(maize)___Common_rust_,1192
+plantvillage,segmented,Corn_(maize)___healthy,1162
+plantvillage,segmented,Corn_(maize)___Northern_Leaf_Blight,985
+plantvillage,segmented,Grape___Black_rot,1180
+plantvillage,segmented,Grape___Esca_(Black_Measles),1384
+plantvillage,segmented,Grape___healthy,423
+plantvillage,segmented,Grape___Leaf_blight_(Isariopsis_Leaf_Spot),1076
+plantvillage,segmented,Orange___Haunglongbing_(Citrus_greening),5507
+plantvillage,segmented,Peach___Bacterial_spot,2297
+plantvillage,segmented,Peach___healthy,360
+plantvillage,segmented,"Pepper,_bell___Bacterial_spot",997
+plantvillage,segmented,"Pepper,_bell___healthy",1478
+plantvillage,segmented,Potato___Early_blight,1000
+plantvillage,segmented,Potato___healthy,152
+plantvillage,segmented,Potato___Late_blight,1000
+plantvillage,segmented,Raspberry___healthy,371
+plantvillage,segmented,Soybean___healthy,5090
+plantvillage,segmented,Squash___Powdery_mildew,1835
+plantvillage,segmented,Strawberry___healthy,456
+plantvillage,segmented,Strawberry___Leaf_scorch,1109
+plantvillage,segmented,Tomato___Bacterial_spot,2127
+plantvillage,segmented,Tomato___Early_blight,1000
+plantvillage,segmented,Tomato___healthy,1591
+plantvillage,segmented,Tomato___Late_blight,1909
+plantvillage,segmented,Tomato___Leaf_Mold,952
+plantvillage,segmented,Tomato___Septoria_leaf_spot,1771
+plantvillage,segmented,Tomato___Spider_mites Two-spotted_spider_mite,1676
+plantvillage,segmented,Tomato___Target_Spot,1404
+plantvillage,segmented,Tomato___Tomato_mosaic_virus,373
+plantvillage,segmented,Tomato___Tomato_Yellow_Leaf_Curl_Virus,5357
+plantdoc,train,Apple leaf,82
+plantdoc,train,Apple rust leaf,78
+plantdoc,train,Apple Scab Leaf,83
+plantdoc,train,Bell_pepper leaf,53
+plantdoc,train,Bell_pepper leaf spot,62
+plantdoc,train,Blueberry leaf,104
+plantdoc,train,Cherry leaf,47
+plantdoc,train,Corn Gray leaf spot,64
+plantdoc,train,Corn leaf blight,179
+plantdoc,train,Corn rust leaf,106
+plantdoc,train,grape leaf,57
+plantdoc,train,grape leaf black rot,56
+plantdoc,train,Peach leaf,102
+plantdoc,train,Potato leaf early blight,108
+plantdoc,train,Potato leaf late blight,97
+plantdoc,train,Raspberry leaf,112
+plantdoc,train,Soyabean leaf,57
+plantdoc,train,Squash Powdery mildew leaf,124
+plantdoc,train,Strawberry leaf,88
+plantdoc,train,Tomato Early blight leaf,79
+plantdoc,train,Tomato leaf,55
+plantdoc,train,Tomato leaf bacterial spot,101
+plantdoc,train,Tomato leaf late blight,101
+plantdoc,train,Tomato leaf mosaic virus,44
+plantdoc,train,Tomato leaf yellow virus,70
+plantdoc,train,Tomato mold leaf,85
+plantdoc,train,Tomato Septoria leaf spot,140
+plantdoc,train,Tomato two spotted spider mites leaf,2
+plantdoc,test,Apple leaf,9
+plantdoc,test,Apple rust leaf,10
+plantdoc,test,Apple Scab Leaf,10
+plantdoc,test,Bell_pepper leaf,8
+plantdoc,test,Bell_pepper leaf spot,9
+plantdoc,test,Blueberry leaf,11
+plantdoc,test,Cherry leaf,10
+plantdoc,test,Corn Gray leaf spot,4
+plantdoc,test,Corn leaf blight,12
+plantdoc,test,Corn rust leaf,10
+plantdoc,test,grape leaf,12
+plantdoc,test,grape leaf black rot,8
+plantdoc,test,Peach leaf,9
+plantdoc,test,Potato leaf early blight,8
+plantdoc,test,Potato leaf late blight,8
+plantdoc,test,Raspberry leaf,7
+plantdoc,test,Soyabean leaf,8
+plantdoc,test,Squash Powdery mildew leaf,6
+plantdoc,test,Strawberry leaf,8
+plantdoc,test,Tomato Early blight leaf,9
+plantdoc,test,Tomato leaf,8
+plantdoc,test,Tomato leaf bacterial spot,9
+plantdoc,test,Tomato leaf late blight,10
+plantdoc,test,Tomato leaf mosaic virus,10
+plantdoc,test,Tomato leaf yellow virus,6
+plantdoc,test,Tomato mold leaf,6
+plantdoc,test,Tomato Septoria leaf spot,11

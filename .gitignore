@@ -1,0 +1,27 @@
+# Environment
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Data and artifacts (large, reproducible from scripts)
+data/raw/
+data/processed/
+checkpoints/
+runs/
+wandb/
+*.pt
+*.pth
+*.onnx
+
+# Keep split files (small, needed for reproducibility)
+!data/splits/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+*.log

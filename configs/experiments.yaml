@@ -1,0 +1,54 @@
+# One entry = one experiment. `seeds` and `fractions` are expanded into separate runs.
+# All hyper-parameters were fixed before looking at any test score.
+defaults:
+  model: efficientnet_b0
+  init: imagenet          # imagenet | random | <name of a saved run>
+  depth: 4                # scratch CNN only
+  probe: false            # true = train only the classifier head
+  train_on: plantvillage
+  random_split: false     # true = naive per-image split (leaks leaves), for comparison only
+  aug: basic              # none | basic | strong
+  bg_prob: 0.0            # probability of replacing the background behind the leaf
+  optimizer: adamw
+  lr: 5.0e-4
+  weight_decay: 0.05
+  label_smoothing: 0.1
+  epochs: 4
+  batch_size: 64
+  save: false
+  seeds: [0]
+
+runs:
+  # E3 / E6a: main comparison, three seeds
+  ft_effb0:            {seeds: [0, 1, 2], save: true}
+  ft_effb0_strong:     {aug: strong, seeds: [0, 1, 2]}
+  ft_effb0_strong_bg:  {aug: strong, bg_prob: 0.7, seeds: [0, 1, 2], save: true}
+
+  # E2: CNN from scratch, effect of depth
+  scratch_d3:          {model: scratch, init: random, depth: 3, lr: 2.0e-3, epochs: 8}
+  scratch_d4:          {model: scratch, init: random, depth: 4, lr: 2.0e-3, epochs: 8, save: true}
+  scratch_d5:          {model: scratch, init: random, depth: 5, lr: 2.0e-3, epochs: 8}
+
+  # E3: linear probe vs fine-tuning, second architecture
+  probe_effb0:         {probe: true, lr: 3.0e-3, weight_decay: 0.0}
+  probe_r50:           {model: resnet50, probe: true, lr: 3.0e-3, weight_decay: 0.0}
+  ft_r50:              {model: resnet50, lr: 2.0e-4}
+  ft_r50_strong_bg:    {model: resnet50, lr: 2.0e-4, aug: strong, bg_prob: 0.7}
+
+  # E4: one change at a time against ft_effb0
+  abl_noaug:           {aug: none}
+  abl_nosmooth:        {label_smoothing: 0.0}
+  abl_nowd:            {weight_decay: 0.0}
+  abl_sgd:             {optimizer: sgd, lr: 2.0e-2, weight_decay: 5.0e-4}
+
+  # Leakage check: same models, naive random split
+  scratch_d4_randsplit: {model: scratch, init: random, lr: 2.0e-3, epochs: 8, random_split: true}
+  ft_effb0_randsplit:   {random_split: true}
+
+  # E7: vision transformer
+  ft_deit_s:           {model: deit_small_patch16_224, lr: 1.0e-4}
+  ft_deit_s_strong_bg: {model: deit_small_patch16_224, lr: 1.0e-4, aug: strong, bg_prob: 0.7}
+
+  # E6c: few field images; PlantVillage-pretrained start vs plain ImageNet start
+  few_from_pv:         {init: ft_effb0_strong_bg, train_on: plantdoc, aug: strong, lr: 3.0e-4, epochs: 20, batch_size: 32, fractions: [0.1, 0.25, 0.5, 1.0], seeds: [0, 1, 2]}
+  few_from_imagenet:   {train_on: plantdoc, aug: strong, lr: 3.0e-4, epochs: 20, batch_size: 32, fractions: [0.1, 0.25, 0.5, 1.0], seeds: [0, 1, 2]}

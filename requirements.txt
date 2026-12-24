@@ -1,0 +1,16 @@
+# PyTorch is installed separately with the CUDA build (see README):
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu130
+timm
+albumentations
+scikit-learn
+scikit-image
+torchmetrics
+grad-cam
+numpy
+pandas
+matplotlib
+seaborn
+pyyaml
+tqdm
+tensorboard
+ipykernel
