@@ -5,7 +5,19 @@ Final project for **CV 4 — Computer Vision and Image Recognition** (Astana IT 
 **Research question.** How well do models trained on lab-condition leaf images (PlantVillage)
 generalize to in-field photos (PlantDoc), and which techniques reduce this domain gap?
 
-> Status: experiments complete (51 runs). Reports and slides are in `report/`.
+**Author:** Aniyar Baibossyn
+
+**Answer in short.** A fine-tuned EfficientNet-B0 reaches 99.0% on laboratory photos and only 16.8% on field photos.
+Strong augmentation with random backgrounds raises the field accuracy to 27.3% without any field labels.
+
+![The same six diseases in laboratory and field photos](results/figures/lab_field_samples.png)
+
+| Read | File |
+|---|---|
+| Final report | [PDF](report/03_final_report.pdf) |
+| Slides | [PDF](report/plant_disease_slides.pdf) |
+| Problem and methodology | [PDF](report/01_problem_and_methodology.pdf), [short slides](report/01_slides.pdf) |
+| Data and exploratory analysis | [PDF](report/02_data_and_eda.pdf), [notebook](notebooks/data_preparation_and_eda.ipynb) |
 
 ## Results
 
@@ -30,8 +42,11 @@ rotation met a single flip. It is kept for comparison only.
 
 | Dataset | Role | Source |
 |---|---|---|
-| PlantVillage (color + segmented) | train / val / in-domain test | [spMohanty/PlantVillage-Dataset](https://github.com/spMohanty/PlantVillage-Dataset) (CC BY-SA 3.0 per the repo's HF card; to be verified) |
+| PlantVillage (color + segmented) | train / val / in-domain test | [spMohanty/PlantVillage-Dataset](https://github.com/spMohanty/PlantVillage-Dataset) (CC BY-SA 3.0) |
 | PlantDoc | out-of-domain (field) test, few-shot fine-tuning | [pratikkayal/PlantDoc-Dataset](https://github.com/pratikkayal/PlantDoc-Dataset) (CC BY 4.0) |
+
+The datasets are not stored here. Example images in the figures, slides and notebook come from these two datasets
+and keep their licences; some are resized, masked or augmented.
 
 ## Setup
 
