@@ -1,0 +1,42 @@
+[
+ {
+  "file": "field_corn_leaf_blight.jpg",
+  "label": "Жүгері: гельминтоспориоз",
+  "source": "plantdoc/test/Corn leaf blight/160314_web.jpg"
+ },
+ {
+  "file": "field_tomato_late_blight.jpg",
+  "label": "Қызанақ: фитофтороз",
+  "source": "plantdoc/test/Tomato leaf late blight/110822-206-Tomato-blight.jpg"
+ },
+ {
+  "file": "field_squash_powdery_mildew.jpg",
+  "label": "Асқабақ: ақ ұнтақ",
+  "source": "plantdoc/test/Squash Powdery mildew leaf/Powdery-Mildew-on-squash.jpg"
+ },
+ {
+  "file": "field_grape_black_rot.jpg",
+  "label": "Жүзім: қара шірік",
+  "source": "plantdoc/test/grape leaf black rot/brleaf2_zoom.jpg"
+ },
+ {
+  "file": "field_corn_gray_leaf_spot.jpg",
+  "label": "Жүгері: сұр дақ",
+  "source": "plantdoc/test/Corn Gray leaf spot/show_picture.asp_id=aaaaaaaaaaogcqq&w2=420&h2=378&clip=center,420,378&meta=0.jpg"
+ },
+ {
+  "file": "lab_potato_late_blight.jpg",
+  "label": "Зертхана. Картоп: фитофтороз",
+  "source": "plantvillage/raw/color/Potato___Late_blight/00695906-210d-4a9d-822e-986a17384115___RS_LB 4026.JPG"
+ },
+ {
+  "file": "field_tomato_healthy_unsure.jpg",
+  "label": "Қызанақ: сау жапырақ",
+  "source": "plantdoc/test/Tomato leaf/90e2c0.jpg"
+ },
+ {
+  "file": "not_a_leaf.jpg",
+  "label": "Жапырақ емес",
+  "source": "scikit-image/coffee.png"
+ }
+]

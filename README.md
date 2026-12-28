@@ -16,6 +16,7 @@ Strong augmentation with random backgrounds raises the field accuracy to 27.3% w
 |---|---|
 | Final report | [PDF](report/03_final_report.pdf) |
 | Slides | [PDF](report/plant_disease_slides.pdf) |
+| Demo notebook in Kazakh | [notebook](notebooks/interim_demo_kk.ipynb) |
 | Problem and methodology | [PDF](report/01_problem_and_methodology.pdf), [short slides](report/01_slides.pdf) |
 | Data and exploratory analysis | [PDF](report/02_data_and_eda.pdf), [notebook](notebooks/data_preparation_and_eda.ipynb) |
 
@@ -45,7 +46,7 @@ rotation met a single flip. It is kept for comparison only.
 | PlantVillage (color + segmented) | train / val / in-domain test | [spMohanty/PlantVillage-Dataset](https://github.com/spMohanty/PlantVillage-Dataset) (CC BY-SA 3.0) |
 | PlantDoc | out-of-domain (field) test, few-shot fine-tuning | [pratikkayal/PlantDoc-Dataset](https://github.com/pratikkayal/PlantDoc-Dataset) (CC BY 4.0) |
 
-The datasets are not stored here. Example images in the figures, slides and notebook come from these two datasets
+The datasets are not stored here. Example images in the figures, slides, notebooks and app come from these two datasets
 and keep their licences; some are resized, masked or augmented.
 
 ## Setup
@@ -80,11 +81,25 @@ python -m src.data.quality        # quality check of the raw files, before/after
 python -m src.eda                 # dataset statistics
 python -m src.explain             # Grad-CAM
 python -m src.figures             # tables and figures from results/
-python -m app.app                 # local Gradio demo (needs checkpoints/few_from_pv_f100_s0.pt)
+python -m src.errors              # errors on field photos
+python -m src.mvp_eval            # settings and scores of the web app model
+python -m app.app                 # web app, see below
 ```
 
 Reports: `node report/03_final_report.js` (needs the npm package `docx`), slides: `node report/slides.js`
 (needs `pptxgenjs`). Both read their numbers from `results/`.
+
+## Web app (MVP)
+
+![The web app: a tomato leaf photo, the answer and the heat map](report/assets/mvp_sure.png)
+
+`run_app.bat` or `python -m app.app` opens a local page in Kazakh: upload a leaf photo and get the crop and disease,
+the top 3 classes and a Grad-CAM map. Below 50% confidence the app says that it is not sure. It works offline.
+
+The answer is a weighted average of six EfficientNet-B0 networks: three fine-tuned on field photos and the same three
+before that step. It reaches 73.3% on the 236 PlantDoc test photos and 89.1% on laboratory photos
+(`results/mvp.json`). The app needs `few_from_pv_f100_s*.pt` and `ft_effb0_strong_bg_s*.pt` in `checkpoints/`;
+the weights are not stored here, `python -m src.train --all` creates them. Do not use the answers to choose a treatment.
 
 ## Repository layout
 
@@ -94,7 +109,7 @@ data/        raw data and cache (gitignored), split files (committed)
 src/         data pipeline, models, training, statistics, figures, Grad-CAM
 scripts/     data download, environment check, latency
 results/     metrics of every run, summary tables, figures
-app/         Gradio demo
+app/         web app (MVP) and its example photos
 report/      three reports (docx, pdf), slides and their build scripts
 notes/       literature notes
 ```

@@ -28,3 +28,6 @@ Thumbs.db
 
 # Raw logits (large, reproducible)
 results/preds*/
+
+# Office lock files
+~$*

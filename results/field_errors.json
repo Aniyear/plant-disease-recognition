@@ -1,0 +1,50 @@
+{
+ "scratch_d4": {
+  "acc": 0.08131352619233777,
+  "crop_acc": 0.22165754495699766,
+  "share_absent_classes": 0.30179827990617675,
+  "top_predictions": {
+   "Pepper: healthy": 0.16849100860046912,
+   "Strawberry: leaf scorch": 0.15050820953870211,
+   "Pepper: bacterial spot": 0.11962470680218922,
+   "Tomato: late blight": 0.07114933541829555,
+   "Corn: gray leaf spot": 0.05746677091477717
+  }
+ },
+ "ft_effb0": {
+  "acc": 0.16757883763356787,
+  "crop_acc": 0.37151420380505606,
+  "share_absent_classes": 0.33815480844409695,
+  "top_predictions": {
+   "Strawberry: leaf scorch": 0.23703414125618974,
+   "Tomato: late blight": 0.18712535835287988,
+   "Corn: gray leaf spot": 0.07857701329163409,
+   "Pepper: healthy": 0.07584050039093042,
+   "Tomato: early blight": 0.04873599166015116
+  }
+ },
+ "ft_r50": {
+  "acc": 0.21071149335418296,
+  "crop_acc": 0.3854573885848319,
+  "share_absent_classes": 0.35457388584831906,
+  "top_predictions": {
+   "Strawberry: leaf scorch": 0.24081313526192338,
+   "Tomato: late blight": 0.07779515246286162,
+   "Grape: black rot": 0.07505863956215794,
+   "Corn: gray leaf spot": 0.06254886630179828,
+   "Raspberry: healthy": 0.05981235340109461
+  }
+ },
+ "ft_deit_s": {
+  "acc": 0.18647380766223612,
+  "crop_acc": 0.38780297107114936,
+  "share_absent_classes": 0.32017200938233,
+  "top_predictions": {
+   "Strawberry: leaf scorch": 0.2329945269741986,
+   "Tomato: late blight": 0.2329945269741986,
+   "Tomato: septoria leaf spot": 0.0508209538702111,
+   "Corn: gray leaf spot": 0.05043002345582486,
+   "Tomato: early blight": 0.0418295543393276
+  }
+ }
+}

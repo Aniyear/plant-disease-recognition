@@ -1,0 +1,41 @@
+{
+ "crops": {
+  "Apple": "Алма ағашы",
+  "Blueberry": "Көкжидек",
+  "Cherry": "Шие",
+  "Corn": "Жүгері",
+  "Grape": "Жүзім",
+  "Orange": "Апельсин",
+  "Peach": "Шабдалы",
+  "Pepper": "Бұрыш",
+  "Potato": "Картоп",
+  "Raspberry": "Таңқурай",
+  "Soybean": "Соя",
+  "Squash": "Асқабақ",
+  "Strawberry": "Құлпынай",
+  "Tomato": "Қызанақ"
+ },
+ "diseases": {
+  "apple scab": "таз қотыр",
+  "black rot": "қара шірік",
+  "cedar apple rust": "тат ауруы",
+  "healthy": "сау жапырақ",
+  "powdery mildew": "ақ ұнтақ",
+  "gray leaf spot": "сұр дақ",
+  "common rust": "тат ауруы",
+  "northern leaf blight": "гельминтоспориоз",
+  "esca": "эска",
+  "leaf blight": "жапырақ дағы",
+  "greening": "жасылдану (HLB)",
+  "bacterial spot": "бактериялық дақ",
+  "early blight": "альтернариоз",
+  "late blight": "фитофтороз",
+  "leaf scorch": "жапырақ күйігі",
+  "leaf mold": "кладоспориоз",
+  "septoria leaf spot": "септориоз",
+  "spider mites": "өрмекші кене",
+  "target spot": "нысана тәрізді дақ",
+  "yellow leaf curl": "сары бұйралану",
+  "mosaic virus": "мозаика вирусы"
+ }
+}
